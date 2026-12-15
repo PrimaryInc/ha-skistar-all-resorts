@@ -63,9 +63,30 @@ RESORTS: dict[str, dict] = {
 # Webcam marker positions on a resort's piste map: {resort: {webcam id: [x, y]}} in map pixels.
 # Only Trysil's are placed by hand; for other resorts a camera whose name carries a lift code,
 # e.g. "Kabinbanan (Å29) Bergstation", is placed on that lift. Others show in the camera list only.
-CAMERA_POINTS: dict[str, dict[str, list[int]]] = {
+# Hand-placed webcam positions in map-image pixels: {webcam id: [x, y]} or [x, y, "area-slug"]
+# when the position belongs to the map of one specific area (resorts with several maps).
+# Positions are approximate (matched from camera names to lifts); cameras not listed are
+# placed from a lift code in their name, or only shown in the camera dialog.
+CAMERA_POINTS: dict[str, dict[str, list]] = {
     "trysil": {
         "39": [215, 1112], "111": [398, 1260], "144": [605, 1378], "35": [1875, 680],
         "110": [1052, 267], "36": [2050, 395], "37": [360, 700], "33": [1385, 1324],
+    },
+    "hemsedal": {
+        "129": [796, 330], "22": [1400, 1240], "21": [1690, 1380],
+    },
+    "are": {
+        "77": [1498, 1100, "are-by"], "45": [1500, 930, "are-by"], "46": [1277, 290, "are-by"],
+        "62": [1100, 380, "are-hogzon"], "48": [308, 1090, "duved"],
+    },
+    "salen": {
+        "12": [596, 1110, "lindvallen"], "142": [1880, 1100, "lindvallen"], "11": [1830, 1215, "lindvallen"],
+        "7": [1106, 850, "hogfjallet"], "3": [1892, 1240, "tandadalen"], "80": [250, 860, "tandadalen"],
+        "2": [1018, 1135, "hundfjallet"],
+    },
+    "vemdalen": {
+        "53": [1801, 1280, "bjornrike"], "106": [541, 750, "bjornrike"],
+        "28": [2262, 950, "vemdalsskalet"], "31": [551, 870, "vemdalsskalet"],
+        "109": [745, 1245, "klovsjo"], "108": [540, 1290, "klovsjo"],
     },
 }

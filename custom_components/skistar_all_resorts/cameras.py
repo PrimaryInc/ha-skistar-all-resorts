@@ -30,9 +30,13 @@ def place_cameras(resort: str, webcams: list[dict[str, str]], areas: dict[str, d
     result = []
     for cam in webcams:
         entry: dict[str, Any] = {"id": cam["id"], "name": cam["name"], "image": cam["image"]}
-        if cam["id"] in fixed and first_map:
-            entry["point"], entry["map"] = fixed[cam["id"]], first_map
-        else:
+        spot = fixed.get(cam["id"])
+        if spot:
+            slug = spot[2] if len(spot) > 2 else None
+            url = areas[slug]["map"]["url"] if slug in areas and areas[slug].get("map") else first_map
+            if url:
+                entry["point"], entry["map"] = list(spot[:2]), url
+        if "point" not in entry:
             code = CODE.search(cam["name"])
             if code and code[1].lower() in lifts:
                 (x, y), url = lifts[code[1].lower()]

@@ -84,7 +84,8 @@ def test_are_cameras_are_placed_on_their_lift():
     by_name = {c["name"]: c for c in placed}
     gondola = next(c for name, c in by_name.items() if "Å34" in name)
     assert gondola["point"][0] > 0 and gondola["map"] == areas["are-by"]["map"]["url"]
-    assert "point" not in by_name["Åreskutan"]  # no lift code in the name: listed only
+    assert "point" in by_name["Åreskutan"]  # hand-placed summit camera
+    assert "point" not in by_name["Förberget"]  # position unknown: listed in the dialog only
 
 
 def test_hemsedal_single_area_path_and_cameras():
