@@ -2,7 +2,7 @@
 
 Unofficial Home Assistant integration for every SkiStar winter resort: **Trysil, Hemsedal, Åre, Sälen and Vemdalen**.
 Lifts, slopes, weather, snow depth, opening hours, piste maps and webcams, plus a dashboard card
-(`custom:skistar-resort-card`) with a zoomable map, coloured lifts and slopes, an EN | NO switch and webcam viewer.
+(`custom:skistar-resort-card`) with a zoomable map, coloured lifts and slopes, an EN | NO | SE switch and webcam viewer.
 
 | Resort | Areas |
 |---|---|
@@ -32,7 +32,7 @@ The card is registered automatically. Add a view and card:
     - type: custom:skistar-resort-card
       # default_resort: trysil        # optional; normally set with the star in the card
       # entry_id: <config entry id>   # optional; locks the card to one resort
-      language: en              # en | nb | auto
+      language: en              # en | nb | sv | auto
       show_language_switch: true
       show_cameras: true
       show_legend: true
