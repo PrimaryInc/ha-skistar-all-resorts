@@ -1,0 +1,73 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "SkiStar All Resorts",
+        "description": "Choose the ski resort (Trysil, Hemsedal, Åre, Sälen or Vemdalen). Add the integration again for each extra resort.",
+        "data": {
+          "resort": "Resort"
+        }
+      },
+      "areas": {
+        "title": "Areas",
+        "description": "Choose which areas to follow.",
+        "data": {
+          "areas": "Areas"
+        }
+      }
+    },
+    "abort": {
+      "already_configured": "This resort is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Areas",
+        "data": {
+          "areas": "Areas"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "lifts_open": {
+        "name": "Lifts open"
+      },
+      "slopes_open": {
+        "name": "Slopes open"
+      },
+      "snow_terrain": {
+        "name": "Snow depth (terrain)"
+      },
+      "snow_slope": {
+        "name": "Snow depth (slope)"
+      },
+      "snowfall_24h": {
+        "name": "Snowfall 24 h"
+      },
+      "temperature_top": {
+        "name": "Temperature (top)"
+      },
+      "temperature_valley": {
+        "name": "Temperature (valley)"
+      },
+      "wind_top": {
+        "name": "Wind (top)"
+      },
+      "condition": {
+        "name": "Conditions"
+      },
+      "lifts_running": {
+        "name": "Lifts running"
+      },
+      "slopes_running": {
+        "name": "Slopes running"
+      },
+      "opening_hours": {
+        "name": "Opening hours today"
+      }
+    }
+  }
+}

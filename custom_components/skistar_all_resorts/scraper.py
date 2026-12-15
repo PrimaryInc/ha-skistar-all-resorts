@@ -1,0 +1,201 @@
+"""Pure HTML parsing for SkiStar's public lift/slope pages (no Home Assistant imports)."""
+
+from __future__ import annotations
+
+import re
+from typing import Any
+from urllib.parse import urlsplit
+
+from bs4 import BeautifulSoup
+
+ITEM_ID = re.compile(r"[?&]item=([ls]-\d+)\b")
+GRADE = re.compile(r"\bc-lpv__slope-icon--([\w-]+)")
+MAP_DIMENSIONS = re.compile(r"(\d{3,5})x(\d{3,5})\.")
+NUMBER = re.compile(r"-?\d+(?:[.,]\d+)?")
+TIMES = re.compile(r"(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})")
+
+
+def _text(node) -> str:
+    return " ".join(node.get_text(" ").split()) if node else ""
+
+
+def _classes(node) -> str:
+    return " ".join(node.get("class", [])) if node else ""
+
+
+def _number(value: str) -> float | None:
+    match = NUMBER.search(value or "")
+    return float(match[0].replace(",", ".")) if match else None
+
+
+def safe_path(path: str | None) -> str:
+    """Only accept site-relative paths, never another host."""
+    if path and path.startswith("/") and not path.startswith("//"):
+        return path
+    return ""
+
+
+def parse_items(html: str) -> tuple[list[dict[str, Any]], str]:
+    """Return (items, path_of_map_page) from an area's SimpleView page."""
+    soup = BeautifulSoup(html, "html.parser")
+    items: dict[str, dict[str, Any]] = {}
+    map_path = ""
+    for index, row in enumerate(soup.select("li.c-lpv-list__item")):
+        icon_classes = " ".join(_classes(n) for n in row.select("[class*=c-lpv-list__]"))
+        if "c-lpv-list__lift-icon" in icon_classes:
+            kind = "lift"
+        elif "c-lpv-list__slope-icon" in icon_classes:
+            kind = "slope"
+        else:
+            continue
+        name = _text(row.select_one(".c-lpv-list__item-name"))
+        status_node = row.select_one(".c-lpv-list__item-status")
+        if not name or status_node is None:
+            continue
+        trigger = row.select_one("[data-fn-modal-template-data]")
+        link = ""
+        if trigger:
+            match = re.search(r'"url"\s*:\s*"([^"]+)"', trigger["data-fn-modal-template-data"])
+            link = safe_path(match[1].replace("&amp;", "&")) if match else ""
+        id_match = ITEM_ID.search(link)
+        item_id = id_match[1] if id_match else f"unmapped-{index}"
+        map_path = map_path or link
+        grade = GRADE.search(str(row))
+        status = _text(status_node)
+        is_open = "c-lpv-list__item-status--is-open" in _classes(status_node)
+        item = {
+            "id": item_id,
+            "kind": kind,
+            "name": name,
+            "number": _text(row.select_one(".c-lpv-list__item-icon-text")),
+            "grade": grade[1] if grade else "",
+            "open": is_open,
+            "status": status,
+            "queue": _text(row.select_one(".c-lpv-list__item-queue-status")),
+        }
+        times = TIMES.search(status)
+        if times:
+            item["hours"] = [f"{int(times[1]):02d}:{times[2]}", f"{int(times[3]):02d}:{times[4]}"]
+        previous = items.get(item_id)
+        # SkiStar lists some items twice; keep the more informative/open one.
+        if previous is None or (item["open"] and not previous["open"]):
+            items[item_id] = item
+    return list(items.values()), map_path
+
+
+def parse_hours_table(html: str) -> list[dict[str, str]]:
+    """Read the "Opening hours <area>" table on an area page: [{label, start, end}]."""
+    soup = BeautifulSoup(html, "html.parser")
+    for heading in soup.find_all(["h2", "h3"]):
+        if "opening hours" not in heading.get_text(" ").lower():
+            continue
+        table = heading.find_next("table")
+        if table is None:
+            continue
+        rows = []
+        for tr in table.find_all("tr"):
+            cells = [_text(c) for c in tr.find_all(["td", "th"])]
+            if len(cells) < 2:
+                continue
+            times = TIMES.search(cells[-1])
+            if times:
+                rows.append({
+                    "label": cells[0],
+                    "start": f"{int(times[1]):02d}:{times[2]}",
+                    "end": f"{int(times[3]):02d}:{times[4]}",
+                })
+        if rows:
+            return rows
+    return []
+
+
+def parse_map(html: str) -> dict[str, Any] | None:
+    """Parse the map page: image url, size and marker coordinates per item id."""
+    soup = BeautifulSoup(html, "html.parser")
+    image = soup.select_one("img.c-lpv-interactive-map__image")
+    src = safe_path(image.get("data-src")) if image else ""
+    size = MAP_DIMENSIONS.search(urlsplit(src).path) if src else None
+    if not size:
+        return None
+    width, height = int(size[1]), int(size[2])
+    points: dict[str, list[int]] = {}
+    for holder in soup.select("[data-item-id][data-coords-x][data-coords-y]"):
+        try:
+            x, y = int(holder["data-coords-x"]), int(holder["data-coords-y"])
+        except ValueError:
+            continue
+        if 0 <= x <= width and 0 <= y <= height:
+            points[holder["data-item-id"]] = [x, y]
+    return {"url": "https://www.skistar.com" + src, "width": width, "height": height, "points": points}
+
+
+def parse_weather(html: str) -> dict[str, Any]:
+    """Parse conditions, temperature, wind and snow depth from an area page."""
+    soup = BeautifulSoup(html, "html.parser")
+    result: dict[str, Any] = {}
+    condition = soup.select_one(".c-lpv-info-weather__text")
+    if condition:
+        result["condition"] = _text(condition)
+    for box in soup.select(".c-lpv-currentweather__info-box"):
+        heading = _text(box.select_one(".c-lpv-currentweather__info-box-heading")).lower()
+        values = [_text(v) for v in box.select(".c-lpv-currentweather__info-list-value")]
+        if not heading or not values:
+            continue
+        station: dict[str, Any] = {"temperature": _number(values[0])}
+        if len(values) > 1:
+            numbers = NUMBER.findall(values[1])
+            station["wind"] = float(numbers[0].replace(",", ".")) if numbers else None
+            station["gust"] = float(numbers[1].replace(",", ".")) if len(numbers) > 1 else None
+        result[heading] = station
+    snow: dict[str, float | None] = {}
+    for box in soup.select(".c-lpv-info-box"):
+        heading = box.select_one(".c-lpv-snow__info-box-heading")
+        value = box.select_one(".c-lpv-info-snow__value-number")
+        if heading and value:
+            snow[_text(heading).lower()] = _number(_text(value))
+    if snow:
+        result["snow"] = snow
+    return result
+
+
+def parse_webcams(html: str) -> list[dict[str, str]]:
+    """Parse a resort's WebCamList fragment: [{id, name, image}] (image = current snapshot id)."""
+    soup = BeautifulSoup(html, "html.parser")
+    cameras = []
+    for node in soup.select("[data-webcam-id]"):
+        image = node.select_one("img")
+        source = (image.get("data-src") or image.get("src") or "") if image else ""
+        match = re.search(r"/WebcamImage/(\d+)/", source)
+        webcam_id = node.get("data-webcam-id", "")
+        if webcam_id.isdigit() and match:
+            cameras.append({
+                "id": webcam_id,
+                "name": node.get("data-webcam-name") or _text(node.select_one(".c-lpv-webcam__list-item-name")),
+                "image": match[1],
+            })
+    return cameras
+
+
+def build_area(html: str, map_html: str | None) -> dict[str, Any] | None:
+    """Combine an area page (+ optional map page) into one structure.
+
+    Returns None when the page does not look like a lift/slope list, so a
+    changed layout surfaces as an error instead of silently empty data.
+    """
+    items, map_path = parse_items(html)
+    if not {item["kind"] for item in items} >= {"lift", "slope"}:
+        return None
+    map_data = parse_map(map_html) if map_html else None
+    if map_data:
+        for item in items:
+            point = map_data["points"].get(item["id"])
+            if point:
+                item["point"] = point
+        map_data = {k: v for k, v in map_data.items() if k != "points"}
+    return {
+        "items": items,
+        "map": map_data,
+        "weather": parse_weather(html),
+        "hours_table": parse_hours_table(html),
+        "map_path": map_path,
+    }
