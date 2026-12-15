@@ -1,6 +1,6 @@
 /* SkiStar map card — served by the SkiStar integration (no manual resource needed).
  * Lift and slope names are always shown exactly as SkiStar publishes them.
- * Only the card's own labels are translated (language: en | nb | auto). A small EN | NO switch in the header
+ * Only the card's own labels are translated (language: en | nb | sv | auto). A small EN | NO | SE switch in the header
  * lets each viewer pick; the choice is remembered in that browser (set show_language_switch: false to hide it).
  *
  * Theming: override any --skistar-* variable with card-mod or a theme, e.g.
@@ -33,6 +33,19 @@ const TEXT = {
     keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
   },
+  sv: {
+    title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", mapTitle: "Pistkarta", mapLabel: "Kartområde",
+    lifts: "Liftar", slopes: "Backar", open: "Öppen", closed: "Stängd", openCount: (n) => `${n} i drift`,
+    todayCount: (n) => `${n} öppna idag`, until: (h) => `I drift · till ${h}`, opensAt: (h) => `Öppnar ${h}`, closedDay: "Stängd för dagen", hours: "Öppettider",
+    pick: "Välj en markör eller ett namn i listorna.", noPosition: "SkiStar har ingen kartposition för den här punkten.",
+    none: (k) => `Inga ${k.toLowerCase()} att visa.`, stale: "SkiStar-status är inte tillgänglig just nu.",
+    missing: "Status saknas för ett eller flera valda områden.",
+    top: "Topp", valley: "Dal", wind: "vind", gusts: "vindbyar", terrain: "Terräng", slope: "Backe", fresh: "Nysnö 24 h",
+    zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
+    legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
+    keyClosed: "Stängd (inte öppen denna säsong)", keyFaded: "Blek färg: stängd för dagen",
+    cameras: "Kameror", camTitle: (n) => `Webbkameror i ${n}`, mapChoose: "Karta", camClose: "Stäng", camChoose: "Välj kamera", camMore: "Se kamerorna hos SkiStar", camMarker: (n) => `Webbkamera: ${n}`,
+  },
 };
 const REFRESH_MS = 60000;
 // Webcams come from the integration (current snapshot ids change all the time); images load straight from SkiStar.
@@ -41,9 +54,14 @@ const CAM_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="t
 const LANG_KEY = "skistar-card-language";
 const RESORT_KEY = "skistar-card-resort";
 // SkiStar publishes these notes in English only; known ones are translated when Norwegian is chosen.
+const SV_NOTES = {
+  "Partially open": "Delvis öppen", "Lower part is open": "Nedre delen är öppen", "Closed due to competition/training": "Stängd p.g.a. tävling/träning",
+  "Closed due to preparation": "Stängd p.g.a. preparering", "Light cloud cover": "Lätt molntäcke", "Cloudy": "Molnigt", "Overcast": "Mulet", "Clear": "Klart",
+  "Snow": "Snö", "Light snow": "Lätt snöfall", "Rain": "Regn", "Fog": "Dimma", "Partly cloudy": "Delvis molnigt",
+};
 const NB_NOTES = {
   "Partially open": "Delvis åpen", "Lower part is open": "Nedre del er åpen", "Closed due to competition/training": "Stengt pga. konkurranse/trening",
-  "Light cloud cover": "Lett skydekke", "Cloudy": "Overskyet", "Clear": "Klart", "Snow": "Snø", "Light snow": "Lett snø", "Rain": "Regn", "Fog": "Tåke", "Partly cloudy": "Delvis skyet",
+  "Light cloud cover": "Lett skydekke", "Cloudy": "Overskyet", "Overcast": "Overskyet", "Closed due to preparation": "Stengt pga. preparering", "Clear": "Klart", "Snow": "Snø", "Light snow": "Lett snø", "Rain": "Regn", "Fog": "Tåke", "Partly cloudy": "Delvis skyet",
 };
 
 const el = (tag, text, attrs = {}) => {
@@ -265,11 +283,11 @@ class SkiStarMapCard extends HTMLElement {
   get _lang() {
     let chosen = null;
     try { chosen = localStorage.getItem(LANG_KEY); } catch (e) { /* storage may be blocked */ }
-    if (chosen !== "en" && chosen !== "nb") {
+    if (chosen !== "en" && chosen !== "nb" && chosen !== "sv") {
       chosen = this._config?.language;
-      if (chosen === "auto") chosen = /^(nb|no|nn)\b/i.test(this._hass?.language || "") ? "nb" : "en";
+      if (chosen === "auto") { const l = this._hass?.language || ""; chosen = /^(nb|no|nn)\b/i.test(l) ? "nb" : /^sv\b/i.test(l) ? "sv" : "en"; }
     }
-    return chosen === "nb" ? "nb" : "en";
+    return chosen === "nb" || chosen === "sv" ? chosen : "en";
   }
 
   get _t() { return TEXT[this._lang]; }
@@ -280,7 +298,7 @@ class SkiStarMapCard extends HTMLElement {
     this._render();
   }
 
-  _note(text) { return this._lang === "nb" ? NB_NOTES[text] || text : text; }
+  _note(text) { const map = { nb: NB_NOTES, sv: SV_NOTES }[this._lang]; return map ? map[text] || text : text; }
 
   _build() {
     const t = this._t;
@@ -313,7 +331,7 @@ class SkiStarMapCard extends HTMLElement {
     box.addEventListener("change", () => { this._closed = box.checked; this._render(); });
     toggle.prepend(box);
     const lang = el("div", null, { class: "lang", role: "group", "aria-label": "Language" });
-    for (const [code, caption] of [["en", "EN"], ["nb", "NO"]]) {
+    for (const [code, caption] of [["en", "EN"], ["nb", "NO"], ["sv", "SE"]]) {
       const b = el("button", caption, { type: "button", "aria-pressed": String(this._lang === code) });
       b.addEventListener("click", () => { if (this._lang !== code) this._setLang(code); });
       lang.append(b);
@@ -709,8 +727,8 @@ class SkiStarMapCardEditor extends HTMLElement {
     this._form.schema = [
       { name: "title", label: "Title", selector: { text: {} } },
       { name: "default_resort", label: "Default resort (optional; otherwise the one set in the integration)", selector: { select: { options: [["trysil", "Trysil"], ["hemsedal", "Hemsedal"], ["are", "Åre"], ["salen", "Sälen"], ["vemdalen", "Vemdalen"]].map(([value, label]) => ({ value, label })) } } },
-      { name: "language", label: "Default language", selector: { select: { options: [{ value: "en", label: "English" }, { value: "nb", label: "Norsk" }, { value: "auto", label: "Follow Home Assistant user" }] } } },
-      { name: "show_language_switch", label: "Show EN | NO switch", selector: { boolean: {} } },
+      { name: "language", label: "Default language", selector: { select: { options: [{ value: "en", label: "English" }, { value: "nb", label: "Norsk" }, { value: "sv", label: "Svenska" }, { value: "auto", label: "Follow Home Assistant user" }] } } },
+      { name: "show_language_switch", label: "Show EN | NO | SE switch", selector: { boolean: {} } },
       { name: "show_cameras", label: "Show webcams", selector: { boolean: {} } },
       { name: "show_legend", label: "Show map key (colour legend)", selector: { boolean: {} } },
       { name: "show_weather", label: "Show weather and snow", selector: { boolean: {} } },
