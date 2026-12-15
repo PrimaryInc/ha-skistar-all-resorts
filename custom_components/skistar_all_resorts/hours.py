@@ -63,8 +63,8 @@ def _row_priority(label: str, today: date) -> int:
     weekday = _weekday_match(label, today)
     if weekday is not None:
         return 2 if weekday else 0
-    # "Daily", or a general fallback row such as Åre's "Other open lifts" (other rows name single lifts).
-    if "daily" in text or "every day" in text or "other open" in text:
+    # "Daily", or a general fallback row such as Åre's "Other/All open lifts" (other rows name single lifts).
+    if "daily" in text or "every day" in text or "other open" in text or "all open" in text:
         return 1
     return 0
 

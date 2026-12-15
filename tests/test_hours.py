@@ -91,3 +91,7 @@ def test_are_other_lifts_fallback_and_vemdalen_note():
     ]
     assert hours.hours_for_day(vemdalen, date(2026, 12, 24)) == ["09:00", "15:00"]
     assert hours.hours_for_day(vemdalen, date(2026, 12, 23)) == ["09:00", "16:30"]
+
+
+def test_all_open_lifts_row():
+    assert hours.hours_for_day([{"label": "All open lifts", "start": "09:00", "end": "16:30"}], date(2027, 3, 1)) == ["09:00", "16:30"]
