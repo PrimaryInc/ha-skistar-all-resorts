@@ -16,7 +16,7 @@ Lifts, slopes, weather, snow depth, opening hours, piste maps and webcams, plus 
 1. HACS → ⋮ → **Custom repositories** → add this repository, category **Integration**.
 2. Download **SkiStar All Resorts** and restart Home Assistant.
 3. Settings → Devices & services → **Add integration** → *SkiStar All Resorts* → pick a resort, then its areas.
-   Add the integration again for each extra resort.
+   
 
 Manual install: copy `custom_components/skistar_all_resorts/` to `/config/custom_components/` and restart.
 
@@ -30,14 +30,21 @@ The card is registered automatically. Add a view and card:
   type: panel
   cards:
     - type: custom:skistar-resort-card
-      # entry_id: <config entry id>   # only needed with more than one resort
+      # default_resort: trysil        # optional; normally set with the star in the card
+      # entry_id: <config entry id>   # optional; locks the card to one resort
       language: en              # en | nb | auto
       show_language_switch: true
       show_cameras: true
+      show_legend: true
       show_weather: true
       show_lists: true
       show_closed: false
 ```
+
+One card shows every resort you have set up: pick it in the dropdown. Press the star next to the dropdown
+(administrators only) to make the current resort the default for everyone; it can also be set with the
+checkbox under Configure on each resort. The map key under the map explains the marker colours
+(grey = closed for the season, faded = closed for today).
 
 Lift and slope names always stay in SkiStar's original language. "Open" at SkiStar means open for the season;
 the integration combines it with the area's opening hours (Europe/Oslo or Europe/Stockholm) to tell whether

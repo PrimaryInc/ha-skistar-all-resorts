@@ -31,7 +31,36 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(card), False)])
     add_extra_js_url(hass, f"{CARD_URL}?v={CARD_VERSION}")
     websocket_api.async_register_command(hass, ws_data)
+    websocket_api.async_register_command(hass, ws_resorts)
+    websocket_api.async_register_command(hass, ws_set_default)
     return True
+
+
+@websocket_api.websocket_command({vol.Required("type"): "skistar_all_resorts/resorts"})
+@callback
+def ws_resorts(hass: HomeAssistant, connection, msg: dict) -> None:
+    """List the resorts that are set up, for the card's resort picker."""
+    found = [
+        {"entry_id": e.entry_id, "key": e.data["resort"], "name": RESORTS[e.data["resort"]]["name"], "default": bool(e.options.get("default"))}
+        for e in hass.config_entries.async_loaded_entries(DOMAIN)
+    ]
+    connection.send_result(msg["id"], sorted(found, key=lambda r: r["name"]))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "skistar_all_resorts/set_default", vol.Required("entry_id"): str})
+@websocket_api.require_admin
+@callback
+def ws_set_default(hass: HomeAssistant, connection, msg: dict) -> None:
+    """Mark one resort as the card's default (only one at a time)."""
+    entries = hass.config_entries.async_entries(DOMAIN)
+    if not any(e.entry_id == msg["entry_id"] for e in entries):
+        connection.send_error(msg["id"], "not_found", "Unknown resort")
+        return
+    for entry in entries:
+        wanted = entry.entry_id == msg["entry_id"]
+        if bool(entry.options.get("default")) != wanted:
+            hass.config_entries.async_update_entry(entry, options={**entry.options, "default": wanted})
+    connection.send_result(msg["id"], {"ok": True})
 
 
 @websocket_api.websocket_command(

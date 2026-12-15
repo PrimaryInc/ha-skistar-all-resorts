@@ -16,6 +16,8 @@ const TEXT = {
     missing: "Data is missing for one or more selected areas.",
     top: "Top", valley: "Valley", wind: "wind", gusts: "gusts", terrain: "Terrain", slope: "Slope", fresh: "New snow 24 h",
     zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
+    legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
+    keyClosed: "Closed (not open this season)", keyFaded: "Faded: closed for the day",
     cameras: "Cameras", camTitle: (n) => `Webcams in ${n}`, mapChoose: "Map", camClose: "Close", camChoose: "Choose camera", camMore: "See the cameras at SkiStar", camMarker: (n) => `Webcam: ${n}`,
   },
   nb: {
@@ -27,6 +29,8 @@ const TEXT = {
     missing: "Status mangler for ett eller flere valgte områder.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "kast", terrain: "Terreng", slope: "Bakke", fresh: "Nysnø 24 t",
     zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
+    legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
+    keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
   },
 };
@@ -35,6 +39,7 @@ const REFRESH_MS = 60000;
 const CAM_BASE = "https://www.skistar.com";
 const CAM_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 4.5A5 5 0 1 1 12 17.5a5 5 0 0 1 0-10Zm0 2A3 3 0 1 0 12 15.5a3 3 0 0 0 0-6Z"/></svg>`;
 const LANG_KEY = "skistar-card-language";
+const RESORT_KEY = "skistar-card-resort";
 // SkiStar publishes these notes in English only; known ones are translated when Norwegian is chosen.
 const NB_NOTES = {
   "Partially open": "Delvis åpen", "Lower part is open": "Nedre del er åpen", "Closed due to competition/training": "Stengt pga. konkurranse/trening",
@@ -70,7 +75,8 @@ button:focus-visible, select:focus-visible, .canvas:focus-visible { outline:3px 
   padding: clamp(12px, 2vw, 28px); container-type: inline-size;
 }
 .header, .map-header, .filters { display:flex; justify-content:space-between; align-items:center; gap:12px; }
-.header { margin-bottom:20px; flex-wrap:wrap; }
+.header { margin-bottom:20px; flex-direction:column; align-items:stretch; gap:14px; }
+.header .filters { justify-content:flex-start; flex-wrap:wrap; }
 h1, h2, p { margin:0; }
 h1 { font-size:clamp(24px, 3vw, 38px); }
 h2 { font-size:18px; }
@@ -80,7 +86,9 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .filters select, .filters label, .zoom button { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
 .filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
 .filters input { accent-color:#78c7fa; }
-.columns { display:grid; grid-template-columns:minmax(0, 2.7fr) minmax(148px, 1fr) minmax(138px, 1fr); gap:12px; align-items:start; }
+.star { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; min-width:38px; font-size:18px; color:inherit; cursor:pointer; }
+.star.on { color:#ffd34d; }
+.columns { display:grid; grid-template-columns:minmax(0, 2.7fr) minmax(148px, 1fr) minmax(138px, 1fr); gap:12px; align-items:stretch; }
 .map, .list { min-width:0; background:var(--surface); border:1px solid var(--stroke); border-radius:12px; }
 .map-header, .list h2 { padding:12px; }
 .list h2 { display:flex; justify-content:space-between; align-items:center; gap:6px; }
@@ -128,7 +136,14 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .pin.selected { outline:3px solid #ffd66b; outline-offset:1px; }
 .detail { display:grid; align-content:center; gap:4px; padding:12px; min-height:65px; color:var(--muted); line-height:1.4; }
 .detail strong { color:#fff; }
-.list ul { max-height:62vh; overflow:auto; list-style:none; margin:0; padding:0 7px 7px; }
+.legend { display:flex; flex-wrap:wrap; gap:6px 14px; padding:0 12px 12px; color:var(--muted); font-size:12px; }
+.legend .key { display:inline-flex; align-items:center; gap:6px; }
+.swatch { display:inline-block; width:14px; height:14px; border-radius:50%; border:2px solid #fff; box-sizing:border-box; background:var(--skistar-default, #356294); }
+.swatch.lift { border-radius:4px; }
+.swatch.closed { background:#585b65; border-color:#d5dbe5; }
+.swatch.faded { background:#176c3f; opacity:.55; }
+.list { display:flex; flex-direction:column; height:0; min-height:100%; }
+.list ul { flex:1 1 0; min-height:0; overflow:auto; list-style:none; margin:0; padding:0 7px 7px; }
 .list li + li { margin-top:4px; }
 .row { display:flex; align-items:center; gap:8px; text-align:left; background:var(--panel); width:100%; min-height:49px; padding:6px; border:1px solid transparent; border-radius:8px; }
 .row:hover, .row[aria-pressed="true"] { border-color:#ffd66b; }
@@ -143,12 +158,14 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 @container (max-width:810px) {
   .columns { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .map { grid-column:1 / -1; }
-  .list ul { max-height:40vh; }
+  .list { height:auto; min-height:0; }
+  .list ul { flex:none; max-height:40vh; }
 }
 @container (max-width:560px) {
   .columns { grid-template-columns:minmax(0, 1fr); }
   .list h2 { flex-wrap:wrap; }
-  .list ul { max-height:50vh; }
+  .list { height:auto; min-height:0; }
+  .list ul { flex:none; max-height:50vh; }
   .header { margin-bottom:12px; }
   .filters { flex-wrap:wrap; }
 }
@@ -168,11 +185,11 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   static getConfigElement() { return document.createElement("skistar-resort-card-editor"); }
-  static getStubConfig() { return { language: "en", show_language_switch: true, show_cameras: true, show_weather: true, show_lists: true, show_closed: false }; }
+  static getStubConfig() { return { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false }; }
   getCardSize() { return 12; }
 
   setConfig(config) {
-    this._config = { language: "en", show_language_switch: true, show_cameras: true, show_weather: true, show_lists: true, show_closed: false, ...config };
+    this._config = { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false, ...config };
     this._closed = !!this._config.show_closed;
     this._build();
     this._render();
@@ -195,14 +212,54 @@ class SkiStarMapCard extends HTMLElement {
 
   async _load() {
     try {
+      if (!this._config?.entry_id) await this._loadResorts();
       const msg = { type: "skistar_all_resorts/data" };
-      if (this._config?.entry_id) msg.entry_id = this._config.entry_id;
+      const id = this._config?.entry_id || this._entryId;
+      if (id) msg.entry_id = id;
       this._data = await this._hass.callWS(msg);
       this._error = false;
     } catch (e) {
       this._error = true;
     }
     this._render();
+  }
+
+  async _loadResorts() {
+    try {
+      this._resorts = await this._hass.callWS({ type: "skistar_all_resorts/resorts" });
+    } catch (e) { this._resorts = this._resorts || []; }
+    let saved = null;
+    try { saved = sessionStorage.getItem(RESORT_KEY); } catch (e) { /* ignore */ }
+    const ids = this._resorts.map((r) => r.entry_id);
+    if (!ids.includes(this._entryId)) {
+      const preset = (this._resorts.find((r) => r.key === this._config?.default_resort) || this._resorts.find((r) => r.default))?.entry_id;
+      this._entryId = ids.includes(saved) ? saved : preset || ids[0] || "";
+    }
+    this._fillResorts();
+  }
+
+  _fillResorts() {
+    if (!this._resortSelect) return;
+    const list = this._config?.entry_id ? [] : this._resorts || [];
+    this._resortSelect.replaceChildren(...list.map((r) => el("option", r.name, { value: r.entry_id })));
+    this._resortSelect.value = this._entryId || "";
+    this._resortSelect.hidden = list.length < 2;
+    if (this._star) {
+      const cur = list.find((r) => r.entry_id === this._entryId);
+      this._star.hidden = list.length < 2;
+      this._star.textContent = cur?.default ? "★" : "☆";
+      this._star.title = cur?.default ? "Default resort" : "Set as default resort";
+      this._star.classList.toggle("on", !!cur?.default);
+    }
+  }
+
+  _pickResort(id) {
+    this._entryId = id;
+    try { sessionStorage.setItem(RESORT_KEY, id); } catch (e) { /* ignore */ }
+    this._area = ""; this._selected = ""; this._mapChoice = ""; this._data = null;
+    this._build();
+    this._render();
+    this._load();
   }
 
   get _lang() {
@@ -235,6 +292,19 @@ class SkiStarMapCard extends HTMLElement {
     this._weather = el("p", null, { class: "weather" });
     titleBox.append(this._title, this._weather);
     const filters = el("div", null, { class: "filters" });
+    this._resortSelect = el("select", null, { "aria-label": "Resort", class: "resort-select" });
+    this._resortSelect.addEventListener("change", () => this._pickResort(this._resortSelect.value));
+    this._star = el("button", "☆", { type: "button", class: "star", "aria-label": "Set as default resort" });
+    this._star.addEventListener("click", async () => {
+      try {
+        await this._hass.callWS({ type: "skistar_all_resorts/set_default", entry_id: this._entryId });
+        // Updating the setting reloads the entries for a moment: show the star now, refresh the list later.
+        this._resorts = (this._resorts || []).map((r) => ({ ...r, default: r.entry_id === this._entryId }));
+        this._fillResorts();
+        setTimeout(() => this._loadResorts(), 4000);
+      } catch (e) { this._star.title = "Only administrators can change the default"; }
+    });
+    this._fillResorts();
     this._select = el("select", null, { "aria-label": t.allAreas });
     this._select.addEventListener("change", () => { this._area = this._select.value; this._selected = ""; this._render(); });
     const toggle = el("label", t.showClosed);
@@ -249,7 +319,7 @@ class SkiStarMapCard extends HTMLElement {
       lang.append(b);
     }
     lang.hidden = this._config.show_language_switch === false;
-    filters.append(this._select, toggle, lang);
+    filters.append(this._resortSelect, this._star, this._select, toggle, lang);
     header.append(titleBox, filters);
 
     const columns = el("div", null, { class: "columns" });
@@ -281,7 +351,13 @@ class SkiStarMapCard extends HTMLElement {
     this._stage.append(this._image, this._markerLayer);
     this._canvas.append(this._stage);
     this._detail = el("div", t.pick, { class: "detail", "aria-live": "polite" });
-    mapColumn.append(mapHeader, this._canvas, this._detail);
+    const legend = el("div", null, { class: "legend", role: "group", "aria-label": t.legend });
+    for (const [cls, label] of [["slope green", t.keyGreen], ["slope blue", t.keyBlue], ["slope red", t.keyRed], ["slope black", t.keyBlack], ["lift", t.keyLift], ["closed", t.keyClosed], ["faded", t.keyFaded]]) {
+      legend.append(el("span", null, { class: "key" }));
+      legend.lastChild.append(el("i", null, { class: `swatch ${cls}` }), document.createTextNode(label));
+    }
+    legend.hidden = this._config.show_legend === false;
+    mapColumn.append(mapHeader, this._canvas, this._detail, legend);
     this._lists = { lift: el("section", null, { class: "list" }), slope: el("section", null, { class: "list" }) };
     columns.append(mapColumn, this._lists.lift, this._lists.slope);
     this._columns = columns;
@@ -632,9 +708,11 @@ class SkiStarMapCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = [
       { name: "title", label: "Title", selector: { text: {} } },
+      { name: "default_resort", label: "Default resort (optional; otherwise the one set in the integration)", selector: { select: { options: [["trysil", "Trysil"], ["hemsedal", "Hemsedal"], ["are", "Åre"], ["salen", "Sälen"], ["vemdalen", "Vemdalen"]].map(([value, label]) => ({ value, label })) } } },
       { name: "language", label: "Default language", selector: { select: { options: [{ value: "en", label: "English" }, { value: "nb", label: "Norsk" }, { value: "auto", label: "Follow Home Assistant user" }] } } },
       { name: "show_language_switch", label: "Show EN | NO switch", selector: { boolean: {} } },
       { name: "show_cameras", label: "Show webcams", selector: { boolean: {} } },
+      { name: "show_legend", label: "Show map key (colour legend)", selector: { boolean: {} } },
       { name: "show_weather", label: "Show weather and snow", selector: { boolean: {} } },
       { name: "show_lists", label: "Show lift and slope lists", selector: { boolean: {} } },
       { name: "show_closed", label: "Show closed lifts and slopes", selector: { boolean: {} } },

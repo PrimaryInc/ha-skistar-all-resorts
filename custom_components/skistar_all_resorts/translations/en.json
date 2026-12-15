@@ -5,12 +5,12 @@
         "title": "SkiStar All Resorts",
         "description": "Choose the ski resort (Trysil, Hemsedal, Åre, Sälen or Vemdalen). Add the integration again for each extra resort.",
         "data": {
-          "resort": "Resort"
+          "resorts": "Resorts"
         }
       },
       "areas": {
         "title": "Areas",
-        "description": "Choose which areas to follow.",
+        "description": "Choose which areas to follow. The first resort you add becomes the card's default; change it later under Configure.",
         "data": {
           "areas": "Areas"
         }
@@ -23,9 +23,10 @@
   "options": {
     "step": {
       "init": {
-        "title": "Areas",
+        "title": "Resort settings",
         "data": {
-          "areas": "Areas"
+          "areas": "Areas",
+          "default": "Show this resort first in the dashboard card"
         }
       }
     }
