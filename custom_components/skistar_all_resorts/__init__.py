@@ -14,12 +14,14 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import dt as dt_util
 import voluptuous as vol
+import homeassistant.helpers.config_validation as cv
 
 from . import hours
 from .cameras import place_cameras
 from .const import DOMAIN, RESORTS
 from .coordinator import SkiStarConfigEntry, SkiStarCoordinator
 
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CARD_URL = f"/{DOMAIN}_static/skistar-resort-card.js"
 CARD_VERSION = "0.1.0"
