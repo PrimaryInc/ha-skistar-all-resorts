@@ -65,6 +65,9 @@ One card shows every resort you have set up: pick it in the dropdown. Press the 
 checkbox under Configure on each resort. The map key under the map explains the marker colours
 (grey = closed for the season, faded = closed for today).
 
+When SkiStar shows a "Right now" notice on the resort page (for example a lift delayed by a technical issue), the card shows it as a banner above the map.
+SkiStar publishes the notice text in English only; the label and time are translated.
+
 Lift and slope names always stay in SkiStar's original language. "Open" at SkiStar means open for the season;
 the integration combines it with the area's opening hours (Europe/Oslo or Europe/Stockholm) to tell whether
 a lift is running now. Resorts with a separate piste map per area (Åre, Sälen) get a map selector.

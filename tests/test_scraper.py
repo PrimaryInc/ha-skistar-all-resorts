@@ -83,3 +83,18 @@ def test_hours_table_and_item_hours(tourist):
 def test_daily_table_for_hogegga():
     area = scraper.build_area(fixture("area_hogegga.html"), None)
     assert area["hours_table"] == [{"label": "Daily", "start": "09:00", "end": "15:30"}]
+
+
+def test_parse_notice():
+
+
+    parse_notice = scraper.parse_notice
+    html = (Path(__file__).parent / "fixtures" / "notice_trysil.html").read_text(encoding="utf-8")
+    assert parse_notice(html) == {
+        "title": "Right now",
+        "text": "T7 Trysilgondolen is delayed due to a technical issue.",
+        "published": "Today 09:47",
+    }
+    # Pages with only the generic "could not load" alerts, or no alert, have no notice.
+    assert parse_notice('<div class="c-alert c-alert--highlight"><h3 class="c-alert__heading">An error occured</h3><p class="c-alert__description">Could not load content.</p></div>') is None
+    assert parse_notice("<html></html>") is None

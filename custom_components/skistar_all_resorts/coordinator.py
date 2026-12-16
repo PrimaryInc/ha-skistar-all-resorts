@@ -76,4 +76,9 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except SkiStarError as err:
             _LOGGER.debug("Could not update webcams: %s", err)
             webcams = (self.data or {}).get("webcams", [])
-        return {"areas": areas, "webcams": webcams, "updated": datetime.now(timezone.utc).isoformat()}
+        try:
+            notice = await self.client.async_get_notice()
+        except SkiStarError as err:
+            _LOGGER.debug("Could not update notice: %s", err)
+            notice = (self.data or {}).get("notice")
+        return {"areas": areas, "webcams": webcams, "notice": notice, "updated": datetime.now(timezone.utc).isoformat()}

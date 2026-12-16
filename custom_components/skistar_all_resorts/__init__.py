@@ -91,6 +91,7 @@ async def ws_data(hass: HomeAssistant, connection, msg: dict) -> None:
             "entry_id": entries[0].entry_id,
             "resort": {"key": coordinator.resort, "name": resort["name"], "webcam_page": resort["webcams"]},
             "areas": areas,
+            "notice": (coordinator.data or {}).get("notice"),
             "cameras": place_cameras(coordinator.resort, (coordinator.data or {}).get("webcams", []), areas),
             "updated": (coordinator.data or {}).get("updated"),
             "now": now.isoformat(),

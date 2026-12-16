@@ -16,7 +16,7 @@ const TEXT = {
     missing: "Data is missing for one or more selected areas.",
     top: "Top", valley: "Valley", wind: "wind", gusts: "gusts", terrain: "Terrain", slope: "Slope", fresh: "New snow 24 h",
     zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
-    moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
+    noticeTitle: "Right now", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
     keyClosed: "Closed (not open this season)", keyFaded: "Faded: closed for the day",
     cameras: "Cameras", camTitle: (n) => `Webcams in ${n}`, mapChoose: "Map", camClose: "Close", camChoose: "Choose camera", camMore: "See the cameras at SkiStar", camMarker: (n) => `Webcam: ${n}`,
   },
@@ -29,7 +29,7 @@ const TEXT = {
     missing: "Status mangler for ett eller flere valgte områder.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "kast", terrain: "Terreng", slope: "Bakke", fresh: "Nysnø 24 t",
     zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
-    moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
+    noticeTitle: "Akkurat nå", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
     keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
   },
@@ -42,7 +42,7 @@ const TEXT = {
     missing: "Status saknas för ett eller flera valda områden.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "vindbyar", terrain: "Terräng", slope: "Backe", fresh: "Nysnö 24 h",
     zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
-    moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
+    noticeTitle: "Just nu", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
     keyClosed: "Stängd (inte öppen denna säsong)", keyFaded: "Blek färg: stängd för dagen",
     cameras: "Kameror", camTitle: (n) => `Webbkameror i ${n}`, mapChoose: "Karta", camClose: "Stäng", camChoose: "Välj kamera", camMore: "Se kamerorna hos SkiStar", camMarker: (n) => `Webbkamera: ${n}`,
   },
@@ -100,6 +100,9 @@ h1 { font-size:clamp(24px, 3vw, 38px); }
 h2 { font-size:18px; }
 h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right; }
 .weather, .message { color:var(--muted); margin-top:8px; line-height:1.55; }
+.notice { margin:12px 0 0; padding:10px 14px; border:1px solid #d9a441; border-left-width:5px; border-radius:10px; background:rgba(217,164,65,.14); line-height:1.5; }
+.notice strong { display:block; font-size:.85em; letter-spacing:.04em; text-transform:uppercase; color:#f0c36b; }
+.notice small { display:block; color:var(--muted); margin-top:2px; }
 .message { margin:0 0 14px; }
 .filters select, .filters label, .zoom button { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
 .filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
@@ -387,7 +390,9 @@ class SkiStarMapCard extends HTMLElement {
     this._columns = columns;
     this._message = el("p", null, { role: "status", class: "message" });
     this._buildModal();
-    this._body.append(header, this._message, columns);
+    this._notice = el("div", null, { class: "notice", role: "status" });
+    this._notice.hidden = true;
+    this._body.append(header, this._notice, this._message, columns);
     const style = el("style");
     style.textContent = STYLE;
     this.shadowRoot.replaceChildren(style, this._body, this._modal);
@@ -510,6 +515,13 @@ class SkiStarMapCard extends HTMLElement {
     const t = this._t;
     const cfg = this._config;
     this._title.textContent = cfg.title || (this._data?.resort ? `${t.title} ${this._data.resort.name}` : t.title);
+    const notice = this._data?.notice;
+    this._notice.hidden = !notice;
+    if (notice) {
+      // SkiStar publishes the notice text in English only; the label and time are translated.
+      const when = notice.published ? el("small", `${t.published}: ${notice.published}`) : null;
+      this._notice.replaceChildren(el("strong", t.noticeTitle), el("span", notice.text), ...(when ? [when] : []));
+    }
     const areas = this._data?.areas || {};
     const allowed = cfg.areas?.length ? cfg.areas : Object.keys(areas);
     const slugs = allowed.filter((s) => areas[s]);

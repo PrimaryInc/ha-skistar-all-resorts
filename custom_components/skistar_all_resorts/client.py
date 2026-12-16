@@ -8,7 +8,7 @@ from typing import Any
 import aiohttp
 
 from .const import ORIGIN, REQUEST_TIMEOUT, RESORTS, USER_AGENT
-from .scraper import build_area, parse_items, parse_webcams, safe_path
+from .scraper import build_area, parse_items, parse_notice, parse_webcams, safe_path
 
 
 class SkiStarError(Exception):
@@ -53,6 +53,10 @@ class SkiStarClient:
             raise SkiStarError(f"unexpected page layout for {slug}")
         area.pop("map_path", None)
         return area
+
+    async def async_get_notice(self) -> dict[str, str] | None:
+        """Fetch the resort's current "Right now" notice (shown on the resort's weather-and-slopes page)."""
+        return parse_notice(await self._get(self._resort["base"] + "/"))
 
     async def async_get_webcams(self) -> list[dict[str, str]]:
         """Fetch the resort's webcam list with each camera's current snapshot id."""

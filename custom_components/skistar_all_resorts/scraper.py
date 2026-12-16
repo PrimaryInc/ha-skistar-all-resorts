@@ -158,6 +158,17 @@ def parse_weather(html: str) -> dict[str, Any]:
     return result
 
 
+def parse_notice(html: str) -> dict[str, str] | None:
+    """The resort's "Right now" operations notice (e.g. a lift delayed by a technical issue), if SkiStar shows one."""
+    soup = BeautifulSoup(html, "html.parser")
+    for box in soup.select(".c-alert--highlight"):
+        heading = _text(box.select_one(".c-alert__heading"))
+        text = _text(box.select_one(".c-alert__description"))
+        if heading and text and "error occured" not in heading.lower() and "could not load" not in text.lower():
+            return {"title": heading, "text": text, "published": _text(box.select_one(".c-alert__meta")).removeprefix("Published:").strip()}
+    return None
+
+
 def parse_webcams(html: str) -> list[dict[str, str]]:
     """Parse a resort's WebCamList fragment: [{id, name, image}] (image = current snapshot id)."""
     soup = BeautifulSoup(html, "html.parser")
