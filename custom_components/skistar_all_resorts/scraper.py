@@ -158,6 +158,17 @@ def parse_weather(html: str) -> dict[str, Any]:
     return result
 
 
+PROBLEM = re.compile(r"\b(not|delay\w*|clos\w*|stopp\w*|out of|technical|issue\w*|disrupt\w*|suspend\w*|cancel\w*|wind|fault\w*|problem\w*|unavailable|limited)\b|n't", re.I)
+ALL_CLEAR = re.compile(r"\b(is|are|has|have|now|again|been)\b[^.]{0,25}\b(open|opened|reopened|running|operating|operational|resumed)\b|\breopen(?:ed|s)\b|\bback in operation\b|\bnormal\b", re.I)
+
+
+def notice_is_issue(text: str) -> bool:
+    """False when the notice only says things are fine again (e.g. "T7 Trysilgondolen is open")."""
+    if PROBLEM.search(text):
+        return True
+    return not ALL_CLEAR.search(text)
+
+
 def parse_notice(html: str) -> dict[str, str] | None:
     """The resort's "Right now" operations notice (e.g. a lift delayed by a technical issue), if SkiStar shows one."""
     soup = BeautifulSoup(html, "html.parser")
@@ -165,7 +176,7 @@ def parse_notice(html: str) -> dict[str, str] | None:
         heading = _text(box.select_one(".c-alert__heading"))
         text = _text(box.select_one(".c-alert__description"))
         if heading and text and "error occured" not in heading.lower() and "could not load" not in text.lower():
-            return {"title": heading, "text": text, "published": _text(box.select_one(".c-alert__meta")).removeprefix("Published:").strip()}
+            return {"title": heading, "text": text, "published": _text(box.select_one(".c-alert__meta")).removeprefix("Published:").strip(), "issue": notice_is_issue(text)}
     return None
 
 

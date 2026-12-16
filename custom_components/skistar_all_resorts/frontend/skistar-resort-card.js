@@ -16,7 +16,7 @@ const TEXT = {
     missing: "Data is missing for one or more selected areas.",
     top: "Top", valley: "Valley", wind: "wind", gusts: "gusts", terrain: "Terrain", slope: "Slope", fresh: "New snow 24 h",
     zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
-    noticeTitle: "Right now", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
+    noticeTitle: "Issues right now", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
     keyClosed: "Closed (not open this season)", keyFaded: "Faded: closed for the day",
     cameras: "Cameras", camTitle: (n) => `Webcams in ${n}`, mapChoose: "Map", camClose: "Close", camChoose: "Choose camera", camMore: "See the cameras at SkiStar", camMarker: (n) => `Webcam: ${n}`,
   },
@@ -29,7 +29,7 @@ const TEXT = {
     missing: "Status mangler for ett eller flere valgte områder.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "kast", terrain: "Terreng", slope: "Bakke", fresh: "Nysnø 24 t",
     zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
-    noticeTitle: "Akkurat nå", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
+    noticeTitle: "Driftsproblemer nå", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
     keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
   },
@@ -42,7 +42,7 @@ const TEXT = {
     missing: "Status saknas för ett eller flera valda områden.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "vindbyar", terrain: "Terräng", slope: "Backe", fresh: "Nysnö 24 h",
     zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
-    noticeTitle: "Just nu", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
+    noticeTitle: "Driftstörningar just nu", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
     keyClosed: "Stängd (inte öppen denna säsong)", keyFaded: "Blek färg: stängd för dagen",
     cameras: "Kameror", camTitle: (n) => `Webbkameror i ${n}`, mapChoose: "Karta", camClose: "Stäng", camChoose: "Välj kamera", camMore: "Se kamerorna hos SkiStar", camMarker: (n) => `Webbkamera: ${n}`,
   },
@@ -56,12 +56,12 @@ const RESORT_KEY = "skistar-card-resort";
 // SkiStar publishes these notes in English only; known ones are translated when Norwegian is chosen.
 const SV_NOTES = {
   "Partially open": "Delvis öppen", "Lower part is open": "Nedre delen är öppen", "Closed due to competition/training": "Stängd p.g.a. tävling/träning",
-  "Closed due to preparation": "Stängd p.g.a. preparering", "Light cloud cover": "Lätt molntäcke", "Cloudy": "Molnigt", "Overcast": "Mulet", "Clear": "Klart",
+  "Closed due to preparation": "Stängd p.g.a. preparering", "Closed due to technical issues": "Stängd p.g.a. tekniskt fel", "Closed due to wind": "Stängd p.g.a. vind", "Light cloud cover": "Lätt molntäcke", "Cloudy": "Molnigt", "Overcast": "Mulet", "Clear": "Klart",
   "Snow": "Snö", "Light snow": "Lätt snöfall", "Rain": "Regn", "Fog": "Dimma", "Partly cloudy": "Delvis molnigt",
 };
 const NB_NOTES = {
   "Partially open": "Delvis åpen", "Lower part is open": "Nedre del er åpen", "Closed due to competition/training": "Stengt pga. konkurranse/trening",
-  "Light cloud cover": "Lett skydekke", "Cloudy": "Overskyet", "Overcast": "Overskyet", "Closed due to preparation": "Stengt pga. preparering", "Clear": "Klart", "Snow": "Snø", "Light snow": "Lett snø", "Rain": "Regn", "Fog": "Tåke", "Partly cloudy": "Delvis skyet",
+  "Light cloud cover": "Lett skydekke", "Cloudy": "Overskyet", "Overcast": "Overskyet", "Closed due to preparation": "Stengt pga. preparering", "Closed due to technical issues": "Stengt pga. tekniske problemer", "Closed due to wind": "Stengt pga. vind", "Clear": "Klart", "Snow": "Snø", "Light snow": "Lett snø", "Rain": "Regn", "Fog": "Tåke", "Partly cloudy": "Delvis skyet",
 };
 
 const el = (tag, text, attrs = {}) => {
@@ -515,12 +515,25 @@ class SkiStarMapCard extends HTMLElement {
     const t = this._t;
     const cfg = this._config;
     this._title.textContent = cfg.title || (this._data?.resort ? `${t.title} ${this._data.resort.name}` : t.title);
+    // Banner: only real problems. SkiStar's "Right now" notice (unless it just says things are fine) plus every
+    // lift/slope SkiStar lists as "Closed due to ..."; nothing to report = no banner.
+    const noticeAreas = this._data?.areas || {};
+    const noticeSlugs = (cfg.areas?.length ? cfg.areas : Object.keys(noticeAreas)).filter((k) => noticeAreas[k]);
+    const issues = [];
     const notice = this._data?.notice;
-    this._notice.hidden = !notice;
-    if (notice) {
-      // SkiStar publishes the notice text in English only; the label and time are translated.
-      const when = notice.published ? el("small", `${t.published}: ${notice.published}`) : null;
-      this._notice.replaceChildren(el("strong", t.noticeTitle), el("span", notice.text), ...(when ? [when] : []));
+    if (notice?.issue) issues.push(el("span", notice.text));
+    for (const slug of noticeSlugs) {
+      for (const item of noticeAreas[slug].items || []) {
+        if (!/^Closed due to/i.test(item.status || "")) continue;
+        const label = [item.number, item.name].filter(Boolean).join(" ");
+        issues.push(el("span", `${label}: ${this._note(item.status)}`));
+      }
+    }
+    this._notice.hidden = !issues.length;
+    if (issues.length) {
+      // SkiStar publishes the notice text in English only; label and time are translated.
+      const when = notice?.issue && notice.published ? [el("small", `${t.published}: ${notice.published}`)] : [];
+      this._notice.replaceChildren(el("strong", t.noticeTitle), ...issues.flatMap((n) => [n, el("br")]).slice(0, -1), ...when);
     }
     const areas = this._data?.areas || {};
     const allowed = cfg.areas?.length ? cfg.areas : Object.keys(areas);

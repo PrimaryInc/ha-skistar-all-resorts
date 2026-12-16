@@ -94,7 +94,19 @@ def test_parse_notice():
         "title": "Right now",
         "text": "T7 Trysilgondolen is delayed due to a technical issue.",
         "published": "Today 09:47",
+        "issue": True,
     }
     # Pages with only the generic "could not load" alerts, or no alert, have no notice.
     assert parse_notice('<div class="c-alert c-alert--highlight"><h3 class="c-alert__heading">An error occured</h3><p class="c-alert__description">Could not load content.</p></div>') is None
     assert parse_notice("<html></html>") is None
+
+
+def test_notice_is_issue():
+    f = scraper.notice_is_issue
+    assert f("T7 Trysilgondolen is delayed due to a technical issue.")
+    assert f("T7 Trysilgondolen is closed due to wind.")
+    assert f("T7 Trysilgondolen is not open today.")
+    assert f("Gondola will open later than planned")
+    assert not f("T7 Trysilgondolen is open")
+    assert not f("T7 Trysilgondolen is running again")
+    assert not f("The lift has reopened")
