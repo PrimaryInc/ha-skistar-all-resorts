@@ -684,7 +684,10 @@ class SkiStarMapCard extends HTMLElement {
       const phase = this._phase(item);
       body.append(el("strong", item.name), el("small", this._statusText(item), { class: on ? "open" : phase === "opens_later" || phase === "closed_for_day" ? "later" : "" }));
       row.append(badge, body);
-      row.addEventListener("click", () => this._selectItem(item, true));
+      row.addEventListener("click", () => {
+        if (this._forced === item.id && this._selected === item.id) { this._forced = ""; this._selected = ""; this._render(); return; }
+        this._selectItem(item, true);
+      });
       const li = el("li");
       li.append(row);
       list.append(li);
@@ -695,6 +698,8 @@ class SkiStarMapCard extends HTMLElement {
 
   // From the issues banner: reveal just that lift/slope (also if closed or in another area) and highlight it everywhere.
   _focusIssue(id) {
+    // Pressing the same banner line again hides it (and un-highlights it) so Show closed isn't needed to get rid of it.
+    if (this._forced === id && this._selected === id) { this._forced = ""; this._selected = ""; this._render(); return; }
     let item = this._items.get(id);
     if (!item || (!this._closed && !item.open && this._forced !== id)) {
       this._forced = id;

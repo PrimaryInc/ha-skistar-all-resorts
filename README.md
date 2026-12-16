@@ -68,7 +68,7 @@ checkbox under Configure on each resort. The map key under the map explains the 
 A yellow banner above the map lists problems, and only problems: SkiStar's "Right now" notice when it reports an issue
 (for example a lift delayed by a technical issue), plus every lift or slope SkiStar lists as "Closed due to ..."
 (technical issues, competition/training, preparation). With nothing to report there is no banner, and notices that only say
-a lift is open again are ignored. Press a line in the banner to highlight that lift or slope on the map and in the lists (a closed one is shown on its own; "Show closed" stays off, and other closed lifts and slopes stay hidden). SkiStar publishes the notice text in English only; the heading and time are translated.
+a lift is open again are ignored. Press a line in the banner to highlight that lift or slope on the map and in the lists (a closed one is shown on its own; "Show closed" stays off, and other closed lifts and slopes stay hidden). Press the same line again, or its list row, to hide it again. SkiStar publishes the notice text in English only; the heading and time are translated.
 
 Lift and slope names always stay in SkiStar's original language. "Open" at SkiStar means open for the season;
 the integration combines it with the area's opening hours (Europe/Oslo or Europe/Stockholm) to tell whether
