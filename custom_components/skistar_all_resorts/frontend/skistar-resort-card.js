@@ -525,7 +525,7 @@ class SkiStarMapCard extends HTMLElement {
     for (const slug of noticeSlugs) {
       for (const item of noticeAreas[slug].items || []) {
         if (!/^Closed due to/i.test(item.status || "")) continue;
-        const label = [item.number, item.name].filter(Boolean).join(" ");
+        const label = [...new Set([item.number, item.name].filter(Boolean))].join(" ");
         issues.push(el("span", `${label}: ${this._note(item.status)}`));
       }
     }
