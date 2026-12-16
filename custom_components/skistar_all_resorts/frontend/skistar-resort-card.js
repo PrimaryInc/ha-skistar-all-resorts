@@ -103,6 +103,9 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .notice { margin:12px 0 0; padding:10px 14px; border:1px solid #d9a441; border-left-width:5px; border-radius:10px; background:rgba(217,164,65,.14); line-height:1.5; }
 .notice strong { display:block; font-size:.85em; letter-spacing:.04em; text-transform:uppercase; color:#f0c36b; }
 .notice small { display:block; color:var(--muted); margin-top:2px; }
+.notice-item { display:block; width:100%; margin:2px 0; padding:4px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.notice-item:hover, .notice-item:focus-visible { background:rgba(255,255,255,.1); outline:none; }
+.notice-item b { display:inline-block; min-width:1.8em; margin-right:6px; padding:0 6px; border-radius:6px; background:rgba(217,164,65,.35); text-align:center; }
 .message { margin:0 0 14px; }
 .filters select, .filters label, .zoom button { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
 .filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
@@ -336,6 +339,7 @@ class SkiStarMapCard extends HTMLElement {
     const toggle = el("label", t.showClosed);
     const box = el("input", null, { type: "checkbox" });
     box.checked = this._closed;
+    this._closedBox = box;
     box.addEventListener("change", () => { this._closed = box.checked; this._render(); });
     toggle.prepend(box);
     const lang = el("div", null, { class: "lang", role: "group", "aria-label": "Language" });
@@ -520,20 +524,31 @@ class SkiStarMapCard extends HTMLElement {
     const noticeAreas = this._data?.areas || {};
     const noticeSlugs = (cfg.areas?.length ? cfg.areas : Object.keys(noticeAreas)).filter((k) => noticeAreas[k]);
     const issues = [];
+    const line = (item, text, badge = true) => {
+      // A lift/slope that is on the map/lists: pressing its line highlights it like pressing its marker or list row.
+      const b = el("button", null, { type: "button", class: "notice-item" });
+      if (badge && item?.number) b.append(el("b", item.number));
+      b.append(document.createTextNode(text));
+      b.addEventListener("click", () => this._focusIssue(item.id));
+      return b;
+    };
+    const everyItem = noticeSlugs.flatMap((slug) => (noticeAreas[slug].items || []).map((i) => ({ ...i, areaSlug: slug })));
     const notice = this._data?.notice;
-    if (notice?.issue) issues.push(el("span", notice.text));
-    for (const slug of noticeSlugs) {
-      for (const item of noticeAreas[slug].items || []) {
-        if (!/^Closed due to/i.test(item.status || "")) continue;
-        const label = [...new Set([item.number, item.name].filter(Boolean))].join(" ");
-        issues.push(el("span", `${label}: ${this._note(item.status)}`));
-      }
+    if (notice?.issue) {
+      const text = notice.text.toLowerCase();
+      const hit = everyItem.find((i) => i.name && i.name.length > 3 && text.includes(i.name.toLowerCase()));
+      issues.push(hit ? line(hit, notice.text, false) : el("span", notice.text));
+    }
+    for (const item of everyItem) {
+      if (!/^Closed due to/i.test(item.status || "")) continue;
+      const name = item.name && item.name !== item.number ? `${item.name}: ` : "";
+      issues.push(line(item, `${name}${this._note(item.status)}`));
     }
     this._notice.hidden = !issues.length;
     if (issues.length) {
       // SkiStar publishes the notice text in English only; label and time are translated.
       const when = notice?.issue && notice.published ? [el("small", `${t.published}: ${notice.published}`)] : [];
-      this._notice.replaceChildren(el("strong", t.noticeTitle), ...issues.flatMap((n) => [n, el("br")]).slice(0, -1), ...when);
+      this._notice.replaceChildren(el("strong", t.noticeTitle), ...issues, ...when);
     }
     const areas = this._data?.areas || {};
     const allowed = cfg.areas?.length ? cfg.areas : Object.keys(areas);
@@ -673,6 +688,24 @@ class SkiStarMapCard extends HTMLElement {
       this._rows.set(item.id, row);
     }
     this._lists[kind].replaceChildren(head, items.length ? list : el("p", t.none(label), { class: "empty" }));
+  }
+
+  // From the issues banner: reveal the lift/slope (also if closed or in another area) and highlight it everywhere.
+  _focusIssue(id) {
+    let item = this._items.get(id);
+    if (!item || !(this._closed || item.open)) {
+      this._closed = true;
+      if (this._closedBox) this._closedBox.checked = true;
+      this._area = "";
+      this._select.value = "";
+      this._render();
+      item = this._items.get(id);
+    }
+    if (!item) return;
+    this._selectItem(item, true);
+    const row = this._rows.get(id);
+    const list = row?.closest("ul");
+    if (row && list) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2;
   }
 
   _pickGroup(group) {
