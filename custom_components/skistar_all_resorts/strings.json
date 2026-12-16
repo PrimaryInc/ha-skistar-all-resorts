@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "SkiStar All Resorts",
-        "description": "Choose the ski resort (Trysil, Hemsedal, Åre, Sälen or Vemdalen). Add the integration again for each extra resort.",
+        "description": "Tick one or more ski resorts (Trysil, Hemsedal, Åre, Sälen, Vemdalen). Resorts that are already set up are not listed; to add more later, add the integration again.",
         "data": {
           "resorts": "Resorts"
         }
