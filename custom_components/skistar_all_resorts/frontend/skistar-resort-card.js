@@ -202,6 +202,7 @@ class SkiStarMapCard extends HTMLElement {
     this._area = "";
     this._zoom = 1;
     this._selected = "";
+    this._forced = "";
     this._closed = false;
     this._rows = new Map();
     this._markers = new Map();
@@ -285,7 +286,7 @@ class SkiStarMapCard extends HTMLElement {
   _pickResort(id) {
     this._entryId = id;
     try { sessionStorage.setItem(RESORT_KEY, id); } catch (e) { /* ignore */ }
-    this._area = ""; this._selected = ""; this._mapChoice = ""; this._data = null;
+    this._area = ""; this._selected = ""; this._forced = ""; this._mapChoice = ""; this._data = null;
     this._build();
     this._render();
     this._load();
@@ -571,7 +572,9 @@ class SkiStarMapCard extends HTMLElement {
 
     this._items = new Map();
     for (const s of shown) for (const item of areas[s].items || []) this._items.set(item.id, { ...item, areaName: areas[s].name, areaSlug: s });
-    const visible = [...this._items.values()].filter((i) => this._closed || i.open);
+    if (this._forced && this._selected !== this._forced) this._forced = "";
+    // Closed items stay hidden unless "Show closed" is on; the one pressed in the issues banner is shown on its own.
+    const visible = [...this._items.values()].filter((i) => this._closed || i.open || i.id === this._forced);
     // Some resorts (e.g. Åre, Sälen) have a separate piste map per area: show one map at a time.
     const maps = [];
     for (const s of shown) {
@@ -690,14 +693,13 @@ class SkiStarMapCard extends HTMLElement {
     this._lists[kind].replaceChildren(head, items.length ? list : el("p", t.none(label), { class: "empty" }));
   }
 
-  // From the issues banner: reveal the lift/slope (also if closed or in another area) and highlight it everywhere.
+  // From the issues banner: reveal just that lift/slope (also if closed or in another area) and highlight it everywhere.
   _focusIssue(id) {
     let item = this._items.get(id);
-    if (!item || !(this._closed || item.open)) {
-      this._closed = true;
-      if (this._closedBox) this._closedBox.checked = true;
-      this._area = "";
-      this._select.value = "";
+    if (!item || (!this._closed && !item.open && this._forced !== id)) {
+      this._forced = id;
+      this._selected = id;
+      if (!item) { this._area = ""; this._select.value = ""; }
       this._render();
       item = this._items.get(id);
     }
@@ -718,6 +720,7 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   _selectItem(item, center) {
+    if (this._forced && item.id !== this._forced) { this._forced = ""; this._selected = item.id; this._render(); }
     const itemMap = this._data?.areas?.[item.areaSlug]?.map?.url;
     if (itemMap && this._map && itemMap !== this._map.url) {
       this._mapChoice = itemMap;
