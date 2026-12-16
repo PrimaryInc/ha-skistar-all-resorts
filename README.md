@@ -62,5 +62,4 @@ python -m pytest -q tests
 Parsing lives in `scraper.py` (pure functions, tested against saved pages from every resort in `tests/fixtures`);
 opening hours in `hours.py`; webcam placement in `cameras.py`; resorts and camera positions in `const.py`.
 SkiStar has no official API: the pages may change without notice. Polling is kept low (every 10 minutes per selected area).
-Replace `OWNER` in `manifest.json` with the repository owner before publishing.
 Not affiliated with SkiStar.

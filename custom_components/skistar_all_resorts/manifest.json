@@ -4,10 +4,10 @@
   "codeowners": [],
   "config_flow": true,
   "dependencies": ["http", "frontend", "websocket_api"],
-  "documentation": "https://github.com/OWNER/ha-skistar-all-resorts",
+  "documentation": "https://github.com/PrimaryInc/ha-skistar-all-resorts",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/OWNER/ha-skistar-all-resorts/issues",
+  "issue_tracker": "https://github.com/PrimaryInc/ha-skistar-all-resorts/issues",
   "requirements": ["beautifulsoup4>=4.12.0"],
   "version": "0.1.0"
 }
