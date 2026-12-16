@@ -16,7 +16,7 @@ const TEXT = {
     missing: "Data is missing for one or more selected areas.",
     top: "Top", valley: "Valley", wind: "wind", gusts: "gusts", terrain: "Terrain", slope: "Slope", fresh: "New snow 24 h",
     zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
-    noticeTitle: "Operational notifications", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
+    noticeTitle: "Operational notifications", pickResorts: "Choose resorts to show", pickResortsTitle: "Resorts to show", pickResortsHint: "Saved in this browser. At least one resort must stay selected.", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
     keyClosed: "Closed (not open this season)", keyFaded: "Faded: closed for the day",
     cameras: "Cameras", camTitle: (n) => `Webcams in ${n}`, mapChoose: "Map", camClose: "Close", camChoose: "Choose camera", camMore: "See the cameras at SkiStar", camMarker: (n) => `Webcam: ${n}`,
   },
@@ -29,7 +29,7 @@ const TEXT = {
     missing: "Status mangler for ett eller flere valgte områder.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "kast", terrain: "Terreng", slope: "Bakke", fresh: "Nysnø 24 t",
     zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
-    noticeTitle: "Driftsmeldinger", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
+    noticeTitle: "Driftsmeldinger", pickResorts: "Velg hvilke skisteder som vises", pickResortsTitle: "Skisteder som vises", pickResortsHint: "Lagres i denne nettleseren. Minst ett skisted må være valgt.", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
     keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
   },
@@ -42,7 +42,7 @@ const TEXT = {
     missing: "Status saknas för ett eller flera valda områden.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "vindbyar", terrain: "Terräng", slope: "Backe", fresh: "Nysnö 24 h",
     zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
-    noticeTitle: "Driftinformation", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
+    noticeTitle: "Driftinformation", pickResorts: "Välj vilka skidorter som visas", pickResortsTitle: "Skidorter som visas", pickResortsHint: "Sparas i den här webbläsaren. Minst en skidort måste vara vald.", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
     keyClosed: "Stängd (inte öppen denna säsong)", keyFaded: "Blek färg: stängd för dagen",
     cameras: "Kameror", camTitle: (n) => `Webbkameror i ${n}`, mapChoose: "Karta", camClose: "Stäng", camChoose: "Välj kamera", camMore: "Se kamerorna hos SkiStar", camMarker: (n) => `Webbkamera: ${n}`,
   },
@@ -53,6 +53,7 @@ const CAM_BASE = "https://www.skistar.com";
 const CAM_ICON = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M9 3 7.2 5H4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.2L15 3H9Zm3 4.5A5 5 0 1 1 12 17.5a5 5 0 0 1 0-10Zm0 2A3 3 0 1 0 12 15.5a3 3 0 0 0 0-6Z"/></svg>`;
 const LANG_KEY = "skistar-card-language";
 const RESORT_KEY = "skistar-card-resort";
+const RESORTS_KEY = "skistar-card-resorts";
 // SkiStar publishes these notes in English only; known ones are translated when Norwegian is chosen.
 const SV_NOTES = {
   "Partially open": "Delvis öppen", "Lower part is open": "Nedre delen är öppen", "Closed due to competition/training": "Stängd p.g.a. tävling/träning",
@@ -218,6 +219,7 @@ class SkiStarMapCard extends HTMLElement {
     this._closed = !!this._config.show_closed;
     this._build();
     this._render();
+    if (this._hass) this._load();
   }
 
   set hass(hass) {
@@ -227,7 +229,7 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   connectedCallback() { if (this._hass) this._start(); }
-  disconnectedCallback() { clearInterval(this._timer); this._timer = null; if (this._modal && !this._modal.hidden) this._closeCamera(); }
+  disconnectedCallback() { clearInterval(this._timer); this._timer = null; if (this._modal && !this._modal.hidden) this._closeCamera(); if (this._pickModal && !this._pickModal.hidden) this._closePick(); }
 
   _start() {
     if (this._timer) return;
@@ -253,6 +255,17 @@ class SkiStarMapCard extends HTMLElement {
     try {
       this._resorts = await this._hass.callWS({ type: "skistar_all_resorts/resorts" });
     } catch (e) { this._resorts = this._resorts || []; }
+    // Resorts shown: the viewer's own choice (⚙ button, kept in this browser), else the card's `resorts:` list, else all set up.
+    this._allResorts = this._resorts;
+    let only = Array.isArray(this._config?.resorts) ? this._config.resorts : [];
+    try {
+      const mine = JSON.parse(localStorage.getItem(RESORTS_KEY) || "null");
+      if (Array.isArray(mine) && mine.length) only = mine;
+    } catch (e) { /* ignore */ }
+    if (only.length) {
+      const kept = this._resorts.filter((r) => only.includes(r.key));
+      if (kept.length) this._resorts = kept;
+    }
     let saved = null;
     try { saved = sessionStorage.getItem(RESORT_KEY); } catch (e) { /* ignore */ }
     const ids = this._resorts.map((r) => r.entry_id);
@@ -261,6 +274,58 @@ class SkiStarMapCard extends HTMLElement {
       this._entryId = ids.includes(saved) ? saved : preset || ids[0] || "";
     }
     this._fillResorts();
+    if (this._pickBtn) this._pickBtn.hidden = (this._allResorts || []).length < 2 || !!this._config?.entry_id;
+  }
+
+  _buildPickModal() {
+    const t = this._t;
+    this._pickModal = el("div", null, { class: "modal", hidden: "", role: "dialog", "aria-modal": "true", "aria-label": t.pickResortsTitle });
+    const box = el("div", null, { class: "modal-box" });
+    const head = el("div", null, { class: "modal-head" });
+    const close = el("button", t.camClose, { type: "button", class: "close" });
+    close.addEventListener("click", () => this._closePick());
+    head.append(el("h2", t.pickResortsTitle), close);
+    this._pickList = el("div", null, { style: "display:grid;gap:8px;margin:8px 0" });
+    box.append(head, this._pickList, el("p", t.pickResortsHint, { class: "weather" }));
+    this._pickModal.append(box);
+    this._pickModal.addEventListener("click", (ev) => { if (ev.target === this._pickModal) this._closePick(); });
+    this._onPickKey = (ev) => { if (ev.key === "Escape" && !this._pickModal.hidden) this._closePick(); };
+  }
+
+  _openPick() {
+    const all = this._allResorts || [];
+    const shown = new Set((this._resorts || []).map((r) => r.key));
+    this._pickList.replaceChildren(...all.map((r) => {
+      const label = el("label", r.name, { style: "display:flex;gap:10px;align-items:center;min-height:38px" });
+      const box = el("input", null, { type: "checkbox" });
+      box.checked = shown.has(r.key);
+      box.addEventListener("change", () => {
+        const boxes = [...this._pickList.querySelectorAll("input")];
+        if (!boxes.some((b) => b.checked)) { box.checked = true; return; }
+        const keys = all.filter((_, i) => boxes[i].checked).map((x) => x.key);
+        try {
+          if (keys.length === all.length) localStorage.removeItem(RESORTS_KEY);
+          else localStorage.setItem(RESORTS_KEY, JSON.stringify(keys));
+        } catch (e) { /* ignore */ }
+        this._applyResortChoice();
+      });
+      label.prepend(box);
+      return label;
+    }));
+    this._pickModal.hidden = false;
+    document.addEventListener("keydown", this._onPickKey);
+    this._pickModal.querySelector("button.close").focus();
+  }
+
+  _closePick() {
+    this._pickModal.hidden = true;
+    document.removeEventListener("keydown", this._onPickKey);
+    this._pickBtn?.focus();
+  }
+
+  async _applyResortChoice() {
+    await this._loadResorts();
+    this._load();
   }
 
   _fillResorts() {
@@ -272,7 +337,7 @@ class SkiStarMapCard extends HTMLElement {
     if (this._hint) {
       // Only one resort set up: tell the user how to add the others.
       this._hint.textContent = this._t.moreResorts;
-      this._hint.hidden = !(list.length === 1 && !this._config?.entry_id);
+      this._hint.hidden = !(list.length === 1 && !this._config?.entry_id && (this._allResorts || []).length < 2);
     }
     if (this._star) {
       const cur = list.find((r) => r.entry_id === this._entryId);
@@ -334,6 +399,9 @@ class SkiStarMapCard extends HTMLElement {
         setTimeout(() => this._loadResorts(), 4000);
       } catch (e) { this._star.title = "Only administrators can change the default"; }
     });
+    this._pickBtn = el("button", "⚙", { type: "button", class: "star", "aria-label": t.pickResorts, title: t.pickResorts });
+    this._pickBtn.addEventListener("click", () => this._openPick());
+    this._pickBtn.hidden = (this._allResorts || []).length < 2 || !!this._config?.entry_id;
     this._fillResorts();
     this._select = el("select", null, { "aria-label": t.allAreas });
     this._select.addEventListener("change", () => { this._area = this._select.value; this._selected = ""; this._render(); });
@@ -350,7 +418,7 @@ class SkiStarMapCard extends HTMLElement {
       lang.append(b);
     }
     lang.hidden = this._config.show_language_switch === false;
-    filters.append(this._resortSelect, this._star, this._select, toggle, lang);
+    filters.append(this._resortSelect, this._star, this._pickBtn, this._select, toggle, lang);
     this._hint = el("p", null, { class: "weather more-resorts" });
     header.append(titleBox, filters, this._hint);
 
@@ -395,12 +463,13 @@ class SkiStarMapCard extends HTMLElement {
     this._columns = columns;
     this._message = el("p", null, { role: "status", class: "message" });
     this._buildModal();
+    this._buildPickModal();
     this._notice = el("div", null, { class: "notice", role: "status" });
     this._notice.hidden = true;
     this._body.append(header, this._notice, this._message, columns);
     const style = el("style");
     style.textContent = STYLE;
-    this.shadowRoot.replaceChildren(style, this._body, this._modal);
+    this.shadowRoot.replaceChildren(style, this._body, this._modal, this._pickModal);
     this._sig = null;
     this._lastMapUrl = "";
   }
@@ -798,6 +867,7 @@ class SkiStarMapCardEditor extends HTMLElement {
     this._form.hass = this._hass;
     this._form.schema = [
       { name: "title", label: "Title", selector: { text: {} } },
+      { name: "resorts", label: "Resorts to show (leave empty for all set up; viewers can also choose with the ⚙ button)", selector: { select: { multiple: true, options: [["trysil", "Trysil"], ["hemsedal", "Hemsedal"], ["are", "Åre"], ["salen", "Sälen"], ["vemdalen", "Vemdalen"]].map(([value, label]) => ({ value, label })) } } },
       { name: "default_resort", label: "Default resort (optional; otherwise the one set in the integration)", selector: { select: { options: [["trysil", "Trysil"], ["hemsedal", "Hemsedal"], ["are", "Åre"], ["salen", "Sälen"], ["vemdalen", "Vemdalen"]].map(([value, label]) => ({ value, label })) } } },
       { name: "language", label: "Default language", selector: { select: { options: [{ value: "en", label: "English" }, { value: "nb", label: "Norsk" }, { value: "sv", label: "Svenska" }, { value: "auto", label: "Follow Home Assistant user" }] } } },
       { name: "show_language_switch", label: "Show EN | NO | SE switch", selector: { boolean: {} } },
