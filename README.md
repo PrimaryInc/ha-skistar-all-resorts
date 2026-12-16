@@ -20,6 +20,15 @@ Lifts, slopes, weather, snow depth, opening hours, piste maps and webcams, plus 
 
 Manual install: copy `custom_components/skistar_all_resorts/` to `/config/custom_components/` and restart.
 
+**Order matters:** download, restart Home Assistant, *add the integration* (step 3), hard-refresh your browser, and only then add the card.
+The card file is served by the integration, so the card does not exist until the integration has been set up.
+
+### Troubleshooting
+**"Custom element doesn't exist: skistar-resort-card"**
+1. Make sure Home Assistant was restarted after the download and that SkiStar All Resorts is listed under Settings → Devices & services (add it if not).
+2. Hard-refresh the browser (Ctrl/Cmd+Shift+R). In the mobile app: Settings → Companion app → Debugging → Reset frontend cache.
+3. Open `https://<your-home-assistant>/skistar_all_resorts_static/skistar-resort-card.js` while logged in. JavaScript means the card is served (it is a cache issue); a 404 means the integration is not set up or Home Assistant was not restarted.
+
 ## Dashboard
 The card is registered automatically. Add a view and card:
 
