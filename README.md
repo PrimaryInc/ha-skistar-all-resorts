@@ -64,4 +64,10 @@ opening hours in `hours.py`; webcam placement in `cameras.py`; resorts and camer
 SkiStar has no official API: the pages may change without notice. Polling is kept low (every 10 minutes per selected area).
 Not affiliated with SkiStar.
 
+## Credits
+This project grew out of the original SkiStar Trysil setup for Home Assistant (`ha-skistar`) by
+[Superzite](https://github.com/Superzite), which inspired the dashboard idea, the webcam markers and the overall look.
+It is a rewrite as a proper custom integration (config flow, coordinator, entities, bundled card) that adds
+all five SkiStar resorts, opening-hours logic, a resort picker, and English/Norwegian/Swedish support.
+
 License: MIT (see `LICENSE`).
