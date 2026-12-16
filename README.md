@@ -71,7 +71,7 @@ a lift is running now. Resorts with a separate piste map per area (Åre, Sälen)
 Webcams are listed automatically for each resort; they appear as markers on the map where a position is known
 (hand-placed for Trysil; for others, cameras named after a lift code such as `(Å29)` are placed on that lift).
 
-See `SkiStar-All-Resorts-installasjon-NO.docx` for a Norwegian guide.
+See `SkiStar-All-Resorts-Guide-EN-NO-SE.docx` for the guide in English, Norwegian and Swedish.
 
 ## Development
 ```bash
