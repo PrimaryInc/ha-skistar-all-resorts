@@ -63,3 +63,5 @@ Parsing lives in `scraper.py` (pure functions, tested against saved pages from e
 opening hours in `hours.py`; webcam placement in `cameras.py`; resorts and camera positions in `const.py`.
 SkiStar has no official API: the pages may change without notice. Polling is kept low (every 10 minutes per selected area).
 Not affiliated with SkiStar.
+
+License: MIT (see `LICENSE`).
