@@ -30,25 +30,35 @@ The card file is served by the integration, so the card does not exist until the
 3. Open `https://<your-home-assistant>/skistar_all_resorts_static/skistar-resort-card.js` while logged in. JavaScript means the card is served (it is a cache issue); a 404 means the integration is not set up or Home Assistant was not restarted.
 
 ## Dashboard
-The card is registered automatically. Add a view and card:
+The card is registered automatically. Create a new view (Edit dashboard → **+** to add a view → ⋮ → **Edit in YAML**), clear
+the box and paste this. Do **not** start the first line with a dash (`-`): the view editor expects one view, not a list.
 
 ```yaml
-- title: SkiStar
-  path: skistar
-  icon: mdi:ski
-  type: panel
-  cards:
-    - type: custom:skistar-resort-card
-      # default_resort: trysil        # optional; normally set with the star in the card
-      # entry_id: <config entry id>   # optional; locks the card to one resort
-      language: en              # en | nb | sv | auto
-      show_language_switch: true
-      show_cameras: true
-      show_legend: true
-      show_weather: true
-      show_lists: true
-      show_closed: false
+title: SkiStar
+path: skistar
+icon: mdi:ski
+type: panel
+cards:
+  - type: custom:skistar-resort-card
+    # default_resort: trysil        # optional; normally set with the star in the card
+    # entry_id: <config entry id>   # optional; locks the card to one resort
+    language: en              # en | nb | sv | auto
+    show_language_switch: true
+    show_cameras: true
+    show_legend: true
+    show_weather: true
+    show_lists: true
+    show_closed: false
 ```
+
+If you already have a view and only want to add the card, use **Add card → Manual** and paste just the card:
+
+```yaml
+type: custom:skistar-resort-card
+language: en
+```
+
+(Only if you edit the whole dashboard with the *Raw configuration editor* does the view go in the `views:` list, with the leading dash.)
 
 One card shows every resort you have set up: pick it in the dropdown. Press the star next to the dropdown
 (administrators only) to make the current resort the default for everyone; it can also be set with the
