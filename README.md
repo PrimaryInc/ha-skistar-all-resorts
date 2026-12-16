@@ -54,6 +54,8 @@ cards:
 
 **Choosing which resorts to show:** with two or more resorts set up, a **⚙** button next to the ★ opens a list of your resorts. Untick the ones you do not want; the choice is saved in that browser (at least one must stay ticked). Resorts are still *installed* in Settings → Devices & services; the ⚙ only hides or shows them in the card. You can also set a starting list with `resorts:` in the card YAML.
 
+**Operational notifications:** when SkiStar publishes operational notices (for example a slope closed because of a competition or training), a banner called *Operational notifications* appears under the controls. Press a line to show just that lift or slope on the map and in the list, even if it is closed (*Show closed* stays off); press it again, or its row in the list, to hide it. The banner is hidden when there is nothing to report.
+
 If you already have a view and only want to add the card, use **Add card → Manual** and paste just the card:
 
 ```yaml
