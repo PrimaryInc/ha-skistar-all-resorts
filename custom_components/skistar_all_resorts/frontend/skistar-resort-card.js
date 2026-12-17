@@ -15,7 +15,7 @@ const TEXT = {
     none: (k) => `No ${k.toLowerCase()} to show.`, stale: "SkiStar data is not available right now.",
     missing: "Data is missing for one or more selected areas.",
     top: "Top", valley: "Valley", wind: "wind", gusts: "gusts", terrain: "Terrain", slope: "Slope", fresh: "New snow 24 h",
-    zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
+    fullScreen: "Full screen", fullScreenClose: "Close full screen", zoomOut: "Zoom out", zoomIn: "Zoom in", zoomReset: "Reset map zoom", noQueue: "No queue",
     noticeTitle: "Operational notifications", published: "Published", moreResorts: "More resorts: Settings → Devices & services → Add integration → SkiStar All Resorts.", legend: "Map key", keyGreen: "Green slope", keyBlue: "Blue slope", keyRed: "Red slope", keyBlack: "Black slope", keyLift: "Lift",
     keyClosed: "Closed (not open this season)", keyFaded: "Faded: closed for the day",
     cameras: "Cameras", camTitle: (n) => `Webcams in ${n}`, mapChoose: "Map", camClose: "Close", camChoose: "Choose camera", camMore: "See the cameras at SkiStar", camMarker: (n) => `Webcam: ${n}`,
@@ -29,7 +29,7 @@ const TEXT = {
     none: (k) => `Ingen ${k.toLowerCase()} i visningen.`, stale: "SkiStar-status er ikke tilgjengelig akkurat nå.",
     missing: "Status mangler for ett eller flere valgte områder.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "kast", terrain: "Terreng", slope: "Bakke", fresh: "Nysnø 24 t",
-    zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
+    fullScreen: "Fullskjerm", fullScreenClose: "Lukk fullskjerm", zoomOut: "Zoom ut", zoomIn: "Zoom inn", zoomReset: "Nullstill kartzoom", noQueue: "Ingen kø",
     noticeTitle: "Driftsmeldinger", published: "Publisert", moreResorts: "Flere skianlegg: Innstillinger → Enheter og tjenester → Legg til integrasjon → SkiStar All Resorts.", legend: "Tegnforklaring", keyGreen: "Grønn bakke", keyBlue: "Blå bakke", keyRed: "Rød bakke", keyBlack: "Svart bakke", keyLift: "Heis",
     keyClosed: "Stengt (ikke åpen denne sesongen)", keyFaded: "Svak farge: stengt for dagen",
     cameras: "Kameraer", camTitle: (n) => `Webkameraer i ${n}`, mapChoose: "Kart", camClose: "Lukk", camChoose: "Velg kamera", camMore: "Se kameraene hos SkiStar", camMarker: (n) => `Webkamera: ${n}`,
@@ -44,7 +44,7 @@ const TEXT = {
     none: (k) => `Inga ${k.toLowerCase()} att visa.`, stale: "SkiStar-status är inte tillgänglig just nu.",
     missing: "Status saknas för ett eller flera valda områden.",
     top: "Topp", valley: "Dal", wind: "vind", gusts: "vindbyar", terrain: "Terräng", slope: "Backe", fresh: "Nysnö 24 h",
-    zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
+    fullScreen: "Helskärm", fullScreenClose: "Stäng helskärm", zoomOut: "Zooma ut", zoomIn: "Zooma in", zoomReset: "Återställ kartzoom", noQueue: "Ingen kö",
     noticeTitle: "Driftinformation", published: "Publicerad", moreResorts: "Fler skidorter: Inställningar → Enheter och tjänster → Lägg till integration → SkiStar All Resorts.", legend: "Teckenförklaring", keyGreen: "Grön backe", keyBlue: "Blå backe", keyRed: "Röd backe", keyBlack: "Svart backe", keyLift: "Lift",
     keyClosed: "Stängd (inte öppen denna säsong)", keyFaded: "Blek färg: stängd för dagen",
     cameras: "Kameror", camTitle: (n) => `Webbkameror i ${n}`, mapChoose: "Karta", camClose: "Stäng", camChoose: "Välj kamera", camMore: "Se kamerorna hos SkiStar", camMarker: (n) => `Webbkamera: ${n}`,
@@ -126,6 +126,14 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .map-header { flex-wrap:wrap; }
 .map-select { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; max-width:240px; }
 .zoom button { min-width:36px; }
+.fs-btn { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; min-width:38px; padding:6px 9px; font-size:17px; line-height:1; }
+.fs-food { display:flex; align-items:center; gap:8px; white-space:nowrap; background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
+.fs { position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; background:var(--skistar-bg, #0e1927); color:var(--skistar-text, #edf3fa);
+  padding:max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  --surface: var(--skistar-surface, #172536); --panel: var(--skistar-panel, #203247); --stroke: var(--skistar-stroke, #3e556e); --muted: var(--skistar-muted, #b4c8d9); --green: var(--skistar-open-text, #98ebac); }
+.fs[hidden] { display:none; }
+.fs .map { flex:1; min-height:0; display:flex; flex-direction:column; }
+.fs .canvas { flex:1; min-height:0; max-height:none; }
 .canvas { position:relative; overflow:auto; overscroll-behavior:contain; max-height:var(--skistar-map-height, 70vh); background:#182b40;
           cursor:grab; scrollbar-width:thin; scrollbar-color:#78c7fa #0e1927; touch-action:pan-x pan-y; }
 .canvas.dragging { cursor:grabbing; user-select:none; }
@@ -245,7 +253,7 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   connectedCallback() { if (this._hass) this._start(); }
-  disconnectedCallback() { clearInterval(this._timer); this._timer = null; if (this._modal && !this._modal.hidden) this._closeCamera(); if (this._foodModal && !this._foodModal.hidden) this._closeFood(); if (this._pickModal && !this._pickModal.hidden) this._closePick(); }
+  disconnectedCallback() { clearInterval(this._timer); this._timer = null; if (this._fsOpen) this._closeFull(); if (this._modal && !this._modal.hidden) this._closeCamera(); if (this._foodModal && !this._foodModal.hidden) this._closeFood(); if (this._pickModal && !this._pickModal.hidden) this._closePick(); }
 
   _start() {
     if (this._timer) return;
@@ -394,6 +402,7 @@ class SkiStarMapCard extends HTMLElement {
   _note(text) { const map = { nb: NB_NOTES, sv: SV_NOTES }[this._lang]; return map ? map[text] || text : text; }
 
   _build() {
+    if (this._fsOpen) this._closeFull();
     const t = this._t;
     this._zoom = 1;
     this._body = el("section", null, { class: "board" });
@@ -448,6 +457,7 @@ class SkiStarMapCard extends HTMLElement {
 
     const columns = el("div", null, { class: "columns" });
     const mapColumn = el("section", null, { class: "map" });
+    this._mapColumn = mapColumn;
     const mapHeader = el("div", null, { class: "map-header" });
     const zoomControls = el("div", null, { class: "zoom" });
     for (const [caption, label, change] of [["−", t.zoomOut, -0.5], ["1:1", t.zoomReset, 0], ["+", t.zoomIn, 0.5]]) {
@@ -465,7 +475,14 @@ class SkiStarMapCard extends HTMLElement {
     this._mapSelect = el("select", null, { "aria-label": t.mapChoose, class: "map-select" });
     this._mapSelect.hidden = true;
     this._mapSelect.addEventListener("change", () => { this._mapChoice = this._mapSelect.value; this._selected = ""; this._render(); });
-    mapTools.append(this._mapSelect, this._camButton, zoomControls);
+    this._fsFood = el("label", t.showFood, { class: "fs-food" });
+    const fsFoodBox = el("input", null, { type: "checkbox" });
+    fsFoodBox.addEventListener("change", () => { this._foodOn = fsFoodBox.checked; this._render(); });
+    this._fsFood.prepend(fsFoodBox);
+    this._fsFood.hidden = true;
+    this._fsButton = el("button", "⛶", { type: "button", class: "fs-btn", "aria-label": t.fullScreen, title: t.fullScreen });
+    this._fsButton.addEventListener("click", () => (this._fsOpen ? this._closeFull() : this._openFull()));
+    mapTools.append(this._mapSelect, this._fsFood, this._camButton, zoomControls, this._fsButton);
     mapHeader.append(el("h2", t.mapTitle), mapTools);
     this._canvas = el("div", null, { class: "canvas", tabindex: "0", "aria-label": t.mapLabel });
     this._stage = el("div", null, { class: "stage" });
@@ -489,17 +506,74 @@ class SkiStarMapCard extends HTMLElement {
     this._buildModal();
     this._buildFoodModal();
     this._buildPickModal();
+    this._fs = el("div", null, { class: "fs", hidden: "" });
+    this._onFsKey = (ev) => {
+      if (ev.key !== "Escape" || !this._fsOpen) return;
+      if ([this._modal, this._foodModal, this._pickModal].some((m) => m && !m.hidden)) return;
+      this._closeFull();
+    };
     this._notice = el("div", null, { class: "notice", role: "status" });
     this._notice.hidden = true;
     this._body.append(header, this._notice, this._message, columns);
     const style = el("style");
     style.textContent = STYLE;
-    this.shadowRoot.replaceChildren(style, this._body, this._modal, this._foodModal, this._pickModal);
+    this.shadowRoot.replaceChildren(style, this._body, this._modal, this._foodModal, this._pickModal, this._fs);
     this._sig = null;
     this._lastMapUrl = "";
   }
 
   // Zoom keeping a focal point (canvas pixel coords; default = centre) fixed on screen.
+  _syncFs() {
+    if (!this._fsFood) return;
+    const food = !!(this._foodToggle && !this._foodToggle.hidden);
+    this._fsFood.hidden = !(this._fsOpen && food);
+    const box = this._fsFood.querySelector("input");
+    if (box) box.checked = this._foodOn !== false;
+    const t = this._t;
+    this._fsButton.textContent = this._fsOpen ? "✕" : "⛶";
+    this._fsButton.title = this._fsButton.ariaLabel = this._fsOpen ? t.fullScreenClose : t.fullScreen;
+  }
+
+  _moveMap(target, restore) {
+    // Keep the same spot in the middle of the view when the map changes size.
+    const c = this._canvas, st = this._stage;
+    const fx = (c.scrollLeft + c.clientWidth / 2) / (st.offsetWidth || 1);
+    const fy = (c.scrollTop + c.clientHeight / 2) / (st.offsetHeight || 1);
+    restore();
+    requestAnimationFrame(() => {
+      c.scrollLeft = fx * st.offsetWidth - c.clientWidth / 2;
+      c.scrollTop = fy * st.offsetHeight - c.clientHeight / 2;
+    });
+  }
+
+  _openFull() {
+    if (this._fsOpen || !this._mapColumn || this._canvas.hidden) return;
+    const map = this._mapColumn;
+    this._mapHome = document.createComment("map");
+    this._moveMap(this._fs, () => {
+      map.replaceWith(this._mapHome);
+      this._fs.append(map);
+      this._fs.hidden = false;
+      this._fsOpen = true;
+    });
+    document.addEventListener("keydown", this._onFsKey);
+    this._syncFs();
+    this._fsButton.focus();
+  }
+
+  _closeFull() {
+    if (!this._fsOpen) return;
+    const map = this._mapColumn;
+    document.removeEventListener("keydown", this._onFsKey);
+    this._moveMap(null, () => {
+      this._mapHome.replaceWith(map);
+      this._fs.hidden = true;
+      this._fsOpen = false;
+    });
+    this._syncFs();
+    this._fsButton.focus();
+  }
+
   _setZoom(next, cx, cy) {
     const canvas = this._canvas;
     const zoom = Math.max(1, Math.min(4, next));
@@ -737,6 +811,8 @@ class SkiStarMapCard extends HTMLElement {
     this._mapSelect.hidden = maps.length < 2;
     this._map = map;
     this._canvas.hidden = !map;
+    this._fsButton.hidden = !map;
+    if (!map && this._fsOpen) this._closeFull();
     if (map && this._lastMapUrl !== map.url) {
       this._lastMapUrl = map.url;
       this._stage.style.aspectRatio = `${map.width} / ${map.height}`;
@@ -781,6 +857,7 @@ class SkiStarMapCard extends HTMLElement {
 
     const foodPins = (this._data?.food_pins || []).filter((f) => map && f.map === map.url);
     this._foodToggle.hidden = !foodPins.length;
+    this._syncFs();
     if (this._foodOn) {
       for (const pin of foodPins) {
         const b = el("button", null, { type: "button", class: "food", "aria-label": t.foodMarker(pin.name, pin.places.length), title: pin.name });
