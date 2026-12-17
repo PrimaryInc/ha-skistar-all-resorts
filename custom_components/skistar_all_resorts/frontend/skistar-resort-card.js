@@ -133,7 +133,8 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
   --surface: var(--skistar-surface, #172536); --panel: var(--skistar-panel, #203247); --stroke: var(--skistar-stroke, #3e556e); --muted: var(--skistar-muted, #b4c8d9); --green: var(--skistar-open-text, #98ebac); }
 .fs[hidden] { display:none; }
 .fs .map { flex:1; min-height:0; display:flex; flex-direction:column; }
-.fs .canvas { flex:1; min-height:0; max-height:none; }
+.fs .canvas { flex:1; min-height:0; max-height:none; display:flex; flex-direction:column; }
+.fs .stage { flex:none; margin:auto 0; }
 .canvas { position:relative; overflow:auto; overscroll-behavior:contain; max-height:var(--skistar-map-height, 70vh); background:#182b40;
           cursor:grab; scrollbar-width:thin; scrollbar-color:#78c7fa #0e1927; touch-action:pan-x pan-y; }
 .canvas.dragging { cursor:grabbing; user-select:none; }
