@@ -13,11 +13,16 @@ REQUEST_TIMEOUT = 15
 USER_AGENT = "HomeAssistant-SkiStarAllResorts/0.1"
 
 
-def _resort(key: str, name: str, tz: str, season: str, slopes: str, areas: dict[str, str], single: str | None = None) -> dict:
+def _resort(
+    key: str, name: str, tz: str, season: str, slopes: str, areas: dict[str, str],
+    single: str | None = None, food: str = "food-and-entertainment",
+) -> dict:
     """Build a resort entry. Page paths follow SkiStar's site structure.
 
     `slopes` is the weather-and-slopes folder name ("weather-and-slopes" or, for Sälen, "weather-slopes").
     `single` is the slug of a resort that has one area served by the folder itself (Hemsedal).
+    `food` is the "Food and entertainment" page's folder name, which SkiStar names
+    differently per resort ("mat-och-noje" for Åre, "dine-and-nightlife" for Hemsedal).
     """
     base = f"/en/ski-destinations/{key}/{season}/{slopes}"
     return {
@@ -27,6 +32,7 @@ def _resort(key: str, name: str, tz: str, season: str, slopes: str, areas: dict[
         "areas": areas,
         "single": single,
         "webcams": f"{base}/webcams-{key}/",
+        "food": f"/en/ski-destinations/{key}/{season}/{food}/",
     }
 
 
@@ -40,13 +46,13 @@ RESORTS: dict[str, dict] = {
     }),
     "hemsedal": _resort("hemsedal", "Hemsedal", "Europe/Oslo", "winter-in-hemsedal", "weather-and-slopes", {
         "hemsedal": "Hemsedal",
-    }, single="hemsedal"),
+    }, single="hemsedal", food="dine-and-nightlife"),
     "are": _resort("are", "Åre", "Europe/Stockholm", "winter-in-are", "weather-and-slopes", {
         "are-by": "Åre By",
         "are-hogzon": "Åre Högzon",
         "are-bjornen": "Åre Björnen",
         "duved": "Duved",
-    }),
+    }, food="mat-och-noje"),
     "salen": _resort("salen", "Sälen", "Europe/Stockholm", "winter-in-salen", "weather-slopes", {
         "lindvallen": "Lindvallen",
         "hogfjallet": "Högfjället",
@@ -89,4 +95,24 @@ CAMERA_POINTS: dict[str, dict[str, list]] = {
         "28": [2262, 950, "vemdalsskalet"], "31": [551, 870, "vemdalsskalet"],
         "109": [745, 1245, "klovsjo"], "108": [540, 1290, "klovsjo"],
     },
+}
+
+
+# Restaurant pins on a resort's piste map. Positions are hand-placed next to the map's own food icons,
+# measured on a 1600-pixel-wide copy of the map (scaled to the real map size when used).
+# Each pin: (name, (x, y), (latitude, longitude)). A restaurant goes to the nearest pin by GPS, as long
+# as it is within FOOD_MAX_KM of one; others are left off the map. Only Trysil is placed so far.
+FOOD_MAP_WIDTH = 1600
+FOOD_MAX_KM = 0.9
+FOOD_PINS: dict[str, list[tuple[str, tuple[int, int], tuple[float, float]]]] = {
+    "trysil": [
+        ("Skihytta", (291, 310), (61.30334, 12.19506)),
+        ("Turistsenteret", (100, 775), (61.30760, 12.23930)),
+        ("Radisson Blu Resort", (176, 886), (61.30747, 12.24416)),
+        ("Eventyr", (155, 925), (61.31014, 12.24770)),
+        ("Knettsetra", (556, 745), (61.31652, 12.21845)),
+        ("Fageråsen / SkiStar Lodge", (1541, 488), (61.32890, 12.16361)),
+        ("Høyfjellssenteret", (1437, 226), (61.32427, 12.15723)),
+        ("Høgegga", (842, 953), (61.32820, 12.22299)),
+    ],
 }

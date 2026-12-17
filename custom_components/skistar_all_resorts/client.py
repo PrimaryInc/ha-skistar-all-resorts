@@ -8,7 +8,7 @@ from typing import Any
 import aiohttp
 
 from .const import ORIGIN, REQUEST_TIMEOUT, RESORTS, USER_AGENT
-from .scraper import build_area, parse_items, parse_notice, parse_webcams, safe_path
+from .scraper import build_area, parse_food, parse_items, parse_notice, parse_webcams, safe_path
 
 
 class SkiStarError(Exception):
@@ -61,3 +61,7 @@ class SkiStarClient:
     async def async_get_webcams(self) -> list[dict[str, str]]:
         """Fetch the resort's webcam list with each camera's current snapshot id."""
         return parse_webcams(await self._get(self._resort["webcams"] + "WebCamList/"))
+
+    async def async_get_food(self) -> list[dict[str, Any]]:
+        """Fetch the resort's public "Food and entertainment" listing (restaurants, bars, cafés)."""
+        return parse_food(await self._get(self._resort["food"]))

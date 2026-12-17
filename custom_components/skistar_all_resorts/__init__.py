@@ -18,17 +18,18 @@ import homeassistant.helpers.config_validation as cv
 
 from . import hours
 from .cameras import place_cameras
+from .food import place_food
 from .const import DOMAIN, RESORTS
 from .coordinator import SkiStarConfigEntry, SkiStarCoordinator
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CARD_URL = f"/{DOMAIN}_static/skistar-resort-card.js"
-CARD_VERSION = "0.1.10"
+CARD_VERSION = "0.2.0"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Serve the dashboard card and register the data command."""
+    """Serve the dashboard card(s) and register the data commands."""
     card = Path(__file__).parent / "frontend" / "skistar-resort-card.js"
     await hass.http.async_register_static_paths([StaticPathConfig(CARD_URL, str(card), False)])
     add_extra_js_url(hass, f"{CARD_URL}?v={CARD_VERSION}")
@@ -92,6 +93,7 @@ async def ws_data(hass: HomeAssistant, connection, msg: dict) -> None:
             "resort": {"key": coordinator.resort, "name": resort["name"], "webcam_page": resort["webcams"]},
             "areas": areas,
             "notice": (coordinator.data or {}).get("notice"),
+            "food_pins": place_food(coordinator.resort, (coordinator.data or {}).get("food"), areas),
             "cameras": place_cameras(coordinator.resort, (coordinator.data or {}).get("webcams", []), areas),
             "updated": (coordinator.data or {}).get("updated"),
             "now": now.isoformat(),

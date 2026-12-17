@@ -110,3 +110,26 @@ def test_notice_is_issue():
     assert not f("T7 Trysilgondolen is open")
     assert not f("T7 Trysilgondolen is running again")
     assert not f("The lift has reopened")
+
+
+def test_parse_food():
+    html = (Path(__file__).parent / "fixtures" / "food_trysil.html").read_text(encoding="utf-8")
+    items = scraper.parse_food(html)
+    assert len(items) == 2
+    first = items[0]
+    assert first["name"] == "Brasserie T"
+    assert "steakhouse" in first["text"].lower()
+    assert first["tags"] == ["Lunch", "Dinner", "Located at the slope", "Child-friendly", "Reservations"]
+    assert first["phone"] == "+47 62 44 91 28"
+    assert first["address"] == "Hotellevegen 1"  # the hidden "(Opens in new window)" label must not leak in
+    assert first["lat"] == pytest.approx(61.3076, abs=1e-3)
+    assert first["lon"] == pytest.approx(12.2442, abs=1e-3)
+    assert first["facebook"] == "https://www.facebook.com/RadissonBluResortTrysil/"
+    assert first["booking"] == "https://booking.caspeco.net/no_radtry/14?sectionIds=1"
+    second = items[1]
+    assert second["name"] == "Steakhouse T Fageråsen"
+    assert second["phone"] is None  # this entry has no phone link
+    assert second["facebook"] is None
+    assert second["address"] == "Fageråsen"
+    # No restaurant blocks on the page -> empty list, not an error.
+    assert scraper.parse_food("<html><body>nothing here</body></html>") == []

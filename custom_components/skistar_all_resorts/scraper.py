@@ -221,3 +221,57 @@ def build_area(html: str, map_html: str | None) -> dict[str, Any] | None:
         "hours_table": parse_hours_table(html),
         "map_path": map_path,
     }
+
+
+GEO = re.compile(r"query=(-?\d+\.\d+),(-?\d+\.\d+)")
+
+
+def parse_food(html: str) -> list[dict[str, Any]]:
+    """Return the restaurants/bars/cafés listed on a resort's public "Food and
+    entertainment" page (also called "Dine and nightlife" or "Mat och nöje").
+
+    Each item: name, text (English description), tags (filter chips SkiStar
+    shows, e.g. "Lunch", "Child-friendly"), phone, address, lat/lon (from the
+    Google Maps link, when present), website, facebook, booking (all URLs or
+    None). Nothing here needs a login; this only reads the public page.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    out: list[dict[str, Any]] = []
+    for block in soup.select("div.restaurantblock"):
+        card = block.select_one(".c-restaurant")
+        if not card:
+            continue
+        name = _text(card.select_one(".c-restaurant__heading"))
+        if not name:
+            continue
+        text = _text(card.select_one(".c-restaurant__text"))
+        tags = [t.strip() for t in (block.get("data-fn-element-filter-element") or "").split(",") if t.strip()]
+        entry: dict[str, Any] = {
+            "name": name, "text": text, "tags": tags,
+            "phone": None, "address": None, "lat": None, "lon": None,
+            "website": None, "facebook": None, "booking": None,
+        }
+        for li in card.select(".c-restaurant__info-list-item"):
+            link = li.find("a")
+            href = link.get("href") if link else None
+            icon = li.select_one("[class*='c-icon--2xs']")
+            icon_class = _classes(icon)
+            # The visible label is in a ".u-append-inline-icon" span; a hidden ".sds-sr-only"
+            # span ("Opens in new window") sits next to it and must not leak into the text.
+            label_node = link.select_one(".u-append-inline-icon") if link else None
+            label = _text(label_node) if label_node else _text(link)
+            if href and href.startswith("tel:"):
+                entry["phone"] = href[4:].strip() or None
+            elif href and "maps/search" in href:
+                entry["address"] = label or None
+                geo = GEO.search(href)
+                if geo:
+                    entry["lat"], entry["lon"] = float(geo[1]), float(geo[2])
+            elif "facebook" in icon_class:
+                entry["facebook"] = href
+            elif "calendar-days" in icon_class:
+                entry["booking"] = href
+            elif "cabin-solid" in icon_class and href:
+                entry["website"] = href
+        out.append(entry)
+    return out

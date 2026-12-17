@@ -59,7 +59,12 @@ def test_resort_table_is_consistent():
         assert resort["webcams"].endswith(f"/webcams-{key}/")
         assert resort["areas"]
         assert resort["tz"] in ("Europe/Oslo", "Europe/Stockholm")
+        assert resort["food"].startswith(f"/en/ski-destinations/{key}/") and resort["food"].endswith("/")
     assert const.RESORTS["hemsedal"]["single"] == "hemsedal"
+    # Åre and Hemsedal name their "Food and entertainment" page differently; everyone else uses the default.
+    assert const.RESORTS["are"]["food"].endswith("/mat-och-noje/")
+    assert const.RESORTS["hemsedal"]["food"].endswith("/dine-and-nightlife/")
+    assert const.RESORTS["trysil"]["food"].endswith("/food-and-entertainment/")
 
 
 def test_webcam_list_parses():

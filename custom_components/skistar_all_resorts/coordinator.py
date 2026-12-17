@@ -33,6 +33,7 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.resort = entry.data[CONF_RESORT]
         self.area_slugs: list[str] = entry.options.get(CONF_AREAS) or entry.data[CONF_AREAS]
         self.client = SkiStarClient(async_get_clientsession(hass), self.resort)
+        self._food: list[dict[str, Any]] | None = None  # fetched once; rarely changes
 
     def now(self) -> datetime:
         """Current time at the resort."""
@@ -81,4 +82,12 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except SkiStarError as err:
             _LOGGER.debug("Could not update notice: %s", err)
             notice = (self.data or {}).get("notice")
-        return {"areas": areas, "webcams": webcams, "notice": notice, "updated": datetime.now(timezone.utc).isoformat()}
+        if self._food is None:
+            try:
+                self._food = await self.client.async_get_food()
+            except SkiStarError as err:
+                _LOGGER.debug("Could not fetch food and entertainment listing: %s", err)
+        return {
+            "areas": areas, "webcams": webcams, "notice": notice, "food": self._food,
+            "updated": datetime.now(timezone.utc).isoformat(),
+        }

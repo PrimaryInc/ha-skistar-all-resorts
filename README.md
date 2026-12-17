@@ -1,7 +1,7 @@
 # SkiStar All Resorts for Home Assistant
 
 Unofficial Home Assistant integration for every SkiStar winter resort: **Trysil, Hemsedal, Åre, Sälen and Vemdalen**.
-Lifts, slopes, weather, snow depth, opening hours, piste maps and webcams, plus a dashboard card
+Lifts, slopes, weather, snow depth, opening hours, piste maps, webcams and restaurant markers, plus a dashboard card
 (`custom:skistar-resort-card`) with a zoomable map, coloured lifts and slopes, an EN | NO | SE switch and webcam viewer.
 
 | Resort | Areas |
@@ -55,6 +55,8 @@ cards:
 **Choosing which resorts to show:** with two or more resorts set up, a **⚙** button next to the ★ opens a list of your resorts. Untick the ones you do not want; the choice is saved in that browser (at least one must stay ticked). Resorts are still *installed* in Settings → Devices & services; the ⚙ only hides or shows them in the card. You can also set a starting list with `resorts:` in the card YAML.
 
 **Operational notifications:** when SkiStar publishes operational notices (for example a slope closed because of a competition or training), a banner called *Operational notifications* appears under the controls. Press a line to show just that lift or slope on the map and in the list, even if it is closed (*Show closed* stays off); press it again, or its row in the list, to hide it. The banner is hidden when there is nothing to report.
+
+**Food and drink:** for resorts where restaurants are placed on the map (Trysil today), fork-and-knife markers show where you can eat. The number on a marker is how many places are in that cluster; press it to see each place's description, tags (for example Lunch or Child-friendly) and links to call, open in Google Maps or visit its Facebook page. A *Show restaurants* switch under the map controls hides the markers, and appears only when the resort has some. The list comes from SkiStar's public *Food and entertainment* page and is fetched once, so it adds no extra polling. Places without a known position are not shown on the map. Lift and slope markers, numbers and colours are unchanged. Texts are available in English, Norwegian and Swedish.
 
 If you already have a view and only want to add the card, use **Add card → Manual** and paste just the card:
 
