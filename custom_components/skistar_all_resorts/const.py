@@ -100,11 +100,12 @@ CAMERA_POINTS: dict[str, dict[str, list]] = {
 
 # Restaurant pins on a resort's piste map. Positions are hand-placed next to the map's own food icons,
 # measured on a 1600-pixel-wide copy of the map (scaled to the real map size when used).
-# Each pin: (name, (x, y), (latitude, longitude)). A restaurant goes to the nearest pin by GPS, as long
-# as it is within FOOD_MAX_KM of one; others are left off the map. Only Trysil is placed so far.
+# Each pin: (name, (x, y), (latitude, longitude)[, area]); `area` names the area whose map the pin sits on
+# (default: the first map). A restaurant goes to the nearest pin by GPS, as long as it is within
+# FOOD_MAX_KM of one; others are left off the map.
 FOOD_MAP_WIDTH = 1600
 FOOD_MAX_KM = 0.9
-FOOD_PINS: dict[str, list[tuple[str, tuple[int, int], tuple[float, float]]]] = {
+FOOD_PINS: dict[str, list[tuple]] = {
     "trysil": [
         ("Skihytta", (291, 310), (61.30334, 12.19506)),
         ("Turistsenteret", (100, 775), (61.30760, 12.23930)),
@@ -114,5 +115,56 @@ FOOD_PINS: dict[str, list[tuple[str, tuple[int, int], tuple[float, float]]]] = {
         ("Fageråsen / SkiStar Lodge", (1541, 488), (61.32890, 12.16361)),
         ("Høyfjellssenteret", (1437, 226), (61.32427, 12.15723)),
         ("Høgegga", (842, 953), (61.32820, 12.22299)),
+    ],
+    "hemsedal": [
+        ("Hemsedal sentrum", (180, 942), (60.8630, 8.5510)),
+        ("Fyri", (397, 833), (60.8608, 8.5346)),
+        ("Stavkroa / O'Learys", (775, 905), (60.86245, 8.5205)),
+        ("Skistua", (912, 792), (60.86017, 8.51728)),
+        ("Hollvin", (1015, 768), (60.86022, 8.51451)),
+        ("Lodgen / SkiStar Lodge", (1205, 912), (60.86256, 8.51535)),
+        ("Skigaarden", (1143, 350), (60.85158, 8.48877)),
+        ("Slopestyle Kitchen", (1143, 461), (60.85536, 8.49547)),
+        ("Fjellkafeen", (660, 350), (60.8485, 8.5101)),
+    ],
+    "are": [
+        ("Toppstugan", (957, 215), (63.4314, 13.0942), "are-by"),
+        ("Hummelstugan", (1038, 520), (63.4111, 13.0818), "are-by"),
+        ("Waffle hut", (738, 492), (63.41548, 13.06605), "are-by"),
+        ("Rautjoxa / 720", (610, 425), (63.4162, 13.0412), "are-by"),
+        ("Rödkullen", (178, 613), (63.40015, 12.97608), "are-by"),
+        ("Åre By", (790, 868), (63.4000, 13.0715), "are-by"),
+        ("Åre Torg", (1060, 863), (63.4012, 13.0870), "are-by"),
+        ("Björnen Valletorget", (1100, 495), (63.3885, 13.1520), "are-bjornen"),
+        ("Björnen Bagarstugan", (1007, 660), (63.38542, 13.14647), "are-bjornen"),
+        ("Duved", (118, 758), (63.3965, 12.9235), "duved"),
+    ],
+    "salen": [
+        ("Topprestaurang Snögubben", (837, 118), (61.15326, 13.17567), "lindvallen"),
+        ("Söderåstorget", (190, 695), (61.1670, 13.1700), "lindvallen"),
+        ("Experiumtorget", (400, 825), (61.1658, 13.1754), "lindvallen"),
+        ("Valletorget", (630, 795), (61.1643, 13.1858), "lindvallen"),
+        ("Gustavtorget", (1040, 735), (61.1618, 13.1895), "lindvallen"),
+        ("Sälfjällstorget", (1500, 700), (61.1565, 13.2040), "lindvallen"),
+        ("Högfjällshotellet", (522, 692), (61.1560, 13.1170), "hogfjallet"),
+        ("Gammelgården", (297, 543), (61.1586, 13.1337), "hogfjallet"),
+        ("Tandådalstorget", (1215, 795), (61.1757, 13.0010), "tandadalen"),
+        ("Östra Tandådalstorget", (155, 505), (61.1799, 12.9907), "tandadalen"),
+        ("Hundfjällstorget", (330, 790), (61.1779, 12.9596), "hundfjallet"),
+        ("Valles Fäbod / Trollbäckstorget", (770, 725), (61.1780, 12.9670), "hundfjallet"),
+        ("Topprestaurang Lyktan", (433, 243), (61.16941, 12.97455), "hundfjallet"),
+    ],
+    "vemdalen": [
+        ("Skalspasset", (250, 575), (62.49281, 13.94468), "vemdalsskalet"),
+        ("Hovdestugan", (418, 520), (62.48404, 13.95578), "vemdalsskalet"),
+        ("Hovde", (800, 312), (62.4828, 13.9735), "vemdalsskalet"),
+        ("Skalsfjället", (689, 107), (62.49884, 13.96399), "vemdalsskalet"),
+        ("Björnvallen", (648, 880), (62.41585, 13.94972), "bjornrike"),
+        ("Björnidet", (628, 708), (62.4205, 13.9555), "bjornrike"),
+        ("Björnrike Torg", (1030, 845), (62.4169, 13.9659), "bjornrike"),
+        ("Klövsjöfjäll", (545, 968), (62.50317, 14.17975), "klovsjo"),
+        ("Katrinastugan", (375, 470), (62.49797, 14.16868), "klovsjo"),
+        ("Storhogna", (1000, 308), (62.49438, 14.11286), "klovsjo"),
+        ("Storhogna Högfjällshotell", (1570, 462), (62.5047, 14.09782), "klovsjo"),
     ],
 }
