@@ -143,6 +143,7 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .pills-label { color:var(--muted); font-size:.85em; margin-right:2px; }
 .pill { background:var(--panel); border:1px solid var(--stroke); border-radius:999px; min-height:38px; padding:6px 12px; white-space:nowrap; opacity:.72; }
 .pill:disabled { opacity:.4; cursor:not-allowed; }
+.pill.has-hidden { border-color:#ffd54a; box-shadow:0 0 0 2px #ffd54a, 0 0 8px 1px rgba(255,213,74,.55); opacity:1; }
 .pill[aria-pressed="true"] { background:#356294; border-color:#78c7fa; color:#fff; opacity:1; }
 .fs-pills { display:flex; flex-wrap:wrap; gap:6px; }
 .fs { position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; background:var(--skistar-bg, #0e1927); color:var(--skistar-text, #edf3fa);
@@ -586,6 +587,8 @@ class SkiStarMapCard extends HTMLElement {
           b.textContent = `${spec.icon} ${spec.text}${n ? ` ${n}` : ""}`;
           b.disabled = !n;
           if (!n) b.setAttribute("aria-pressed", "false");
+          // Yellow ring only when there are notices and they are hidden, so it is clear something is waiting.
+          b.classList.toggle("has-hidden", n > 0 && this._noticeOn === false);
         }
       }
     }
