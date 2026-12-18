@@ -437,7 +437,7 @@ class SkiStarMapCard extends HTMLElement {
     this._closedBox = box;
     box.addEventListener("change", () => { this._closed = box.checked; this._render(); });
     toggle.prepend(box);
-    this._foodOn = this._foodOn !== false;
+    this._foodOn = this._foodOn === true;
     const foodToggle = el("label", t.showFood);
     const foodBox = el("input", null, { type: "checkbox" });
     foodBox.checked = this._foodOn;
@@ -529,7 +529,7 @@ class SkiStarMapCard extends HTMLElement {
     const food = !!(this._foodToggle && !this._foodToggle.hidden);
     this._fsFood.hidden = !(this._fsOpen && food);
     const box = this._fsFood.querySelector("input");
-    if (box) box.checked = this._foodOn !== false;
+    if (box) box.checked = this._foodOn === true;
     const t = this._t;
     this._fsButton.textContent = this._fsOpen ? "✕" : "⛶";
     this._fsButton.title = this._fsButton.ariaLabel = this._fsOpen ? t.fullScreenClose : t.fullScreen;
@@ -918,7 +918,7 @@ class SkiStarMapCard extends HTMLElement {
       body.append(el("strong", item.name), el("small", this._statusText(item), { class: on ? "open" : phase === "opens_later" || phase === "closed_for_day" ? "later" : "" }));
       row.append(badge, body);
       row.addEventListener("click", () => {
-        if (this._forced === item.id && this._selected === item.id) { this._forced = ""; this._selected = ""; this._render(); return; }
+        if (this._selected === item.id) { this._clearSelection(); return; }
         this._selectItem(item, true);
       });
       const li = el("li");
@@ -948,8 +948,18 @@ class SkiStarMapCard extends HTMLElement {
     if (row && list) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2;
   }
 
+  // Pressing the highlighted lift/slope again removes the highlight (a revealed closed item goes away again).
+  _clearSelection() {
+    const wasForced = !!this._forced;
+    this._forced = "";
+    this._selected = "";
+    if (wasForced) this._render(); else this._updateSelection();
+  }
+
   _pickGroup(group) {
     const index = group.findIndex((i) => i.id === this._selected);
+    // Markers sharing one spot cycle through their items; after the last one the next press clears the highlight.
+    if (index === group.length - 1) { this._clearSelection(); return; }
     const item = group[(index + 1) % group.length];
     this._selectItem(item, false);
     const row = this._rows.get(item.id);
