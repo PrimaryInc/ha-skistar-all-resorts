@@ -154,6 +154,8 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .fs .stage { flex:none; margin:auto 0; }
 .canvas { position:relative; overflow:auto; overscroll-behavior:contain; max-height:var(--skistar-map-height, 70vh); aspect-ratio:1.65; display:flex; flex-direction:column; background:#182b40;
           cursor:grab; scrollbar-width:thin; scrollbar-color:#78c7fa #0e1927; touch-action:pan-x pan-y; }
+.canvas { margin-inline:auto; }
+.columns.lists-0 .canvas { max-height:var(--skistar-map-height-wide, 80vh); }
 .canvas.dragging { cursor:grabbing; user-select:none; }
 .canvas.dragging .pin { pointer-events:none; }
 .canvas::-webkit-scrollbar { width:10px; height:10px; }
