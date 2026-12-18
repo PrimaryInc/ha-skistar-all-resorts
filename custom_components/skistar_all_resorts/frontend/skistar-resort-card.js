@@ -8,7 +8,7 @@
  */
 const TEXT = {
   en: {
-    title: "SkiStar", allAreas: "All areas", showClosed: "Show closed", mapTitle: "Piste map", mapLabel: "Map area",
+    title: "SkiStar", allAreas: "All areas", showClosed: "Show closed", showLifts: "Show lifts", showSlopes: "Show slopes", showCams: "Show cameras", showLabel: "Show", foodShort: "Restaurants", closedNeeds: "Turn on Lifts or Slopes first", mapTitle: "Piste map", mapLabel: "Map area",
     lifts: "Lifts", slopes: "Slopes", open: "Open", closed: "Closed", openCount: (n) => `${n} running`,
     todayCount: (n) => `${n} open today`, until: (h) => `Running · until ${h}`, opensAt: (h) => `Opens ${h}`, closedDay: "Closed for the day", hours: "Hours",
     pick: "Select a marker or a name in the lists.", noPosition: "SkiStar has no map position for this item.",
@@ -22,7 +22,7 @@ const TEXT = {
     showFood: "Show restaurants", pickResorts: "Choose resorts to show", pickResortsTitle: "Resorts to show", pickResortsHint: "Saved in this browser. At least one resort must stay selected.", foodMarker: (n, c) => `Restaurants: ${n} (${c})`, foodTitle: (n, c) => `${n} · ${c} ${c === 1 ? "place" : "places"}`, foodCall: "Call", foodMap: "Google Maps", foodBook: "Book a table", foodTags: {},
   },
   nb: {
-    title: "SkiStar", allAreas: "Alle områder", showClosed: "Vis stengte", mapTitle: "Løypekart", mapLabel: "Kartområde",
+    title: "SkiStar", allAreas: "Alle områder", showClosed: "Vis stengte", showLifts: "Vis heiser", showSlopes: "Vis bakker", showCams: "Vis kameraer", showLabel: "Vis", foodShort: "Restauranter", closedNeeds: "Slå på Heiser eller Bakker først", mapTitle: "Løypekart", mapLabel: "Kartområde",
     lifts: "Heiser", slopes: "Bakker", open: "Åpen", closed: "Stengt", openCount: (n) => `${n} i drift`,
     todayCount: (n) => `${n} åpne i dag`, until: (h) => `I drift · til ${h}`, opensAt: (h) => `Åpner ${h}`, closedDay: "Stengt for dagen", hours: "Åpningstid",
     pick: "Velg en markør eller et navn i listene.", noPosition: "SkiStar har ingen kartposisjon for dette punktet.",
@@ -37,7 +37,7 @@ const TEXT = {
     foodTags: { "Lunch": "Lunsj", "Dinner": "Middag", "Breakfast": "Frokost", "Located at the slope": "Ved bakken", "Child-friendly": "Barnevennlig", "Reservations": "Bordbestilling", "Open in summer": "Åpen om sommeren", "Takeaway": "Take away", "Delivery": "Levering" },
   },
   sv: {
-    title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", mapTitle: "Pistkarta", mapLabel: "Kartområde",
+    title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", showLifts: "Visa liftar", showSlopes: "Visa backar", showCams: "Visa kameror", showLabel: "Visa", foodShort: "Restauranger", closedNeeds: "Slå på Liftar eller Backar först", mapTitle: "Pistkarta", mapLabel: "Kartområde",
     lifts: "Liftar", slopes: "Backar", open: "Öppen", closed: "Stängd", openCount: (n) => `${n} i drift`,
     todayCount: (n) => `${n} öppna idag`, until: (h) => `I drift · till ${h}`, opensAt: (h) => `Öppnar ${h}`, closedDay: "Stängd för dagen", hours: "Öppettider",
     pick: "Välj en markör eller ett namn i listorna.", noPosition: "SkiStar har ingen kartposition för den här punkten.",
@@ -119,6 +119,8 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .star { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; min-width:38px; font-size:18px; color:inherit; cursor:pointer; }
 .star.on { color:#ffd34d; }
 .columns { display:grid; grid-template-columns:minmax(0, 2.7fr) minmax(148px, 1fr) minmax(138px, 1fr); gap:12px; align-items:stretch; }
+.columns.lists-1 { grid-template-columns:minmax(0, 2.7fr) minmax(148px, 1fr); }
+.columns.lists-0 { grid-template-columns:minmax(0, 1fr); }
 .map, .list { min-width:0; background:var(--surface); border:1px solid var(--stroke); border-radius:12px; }
 .map-header, .list h2 { padding:12px; }
 .list h2 { display:flex; justify-content:space-between; align-items:center; gap:6px; }
@@ -127,7 +129,12 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 .map-select { font:inherit; color:inherit; background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; max-width:240px; }
 .zoom button { min-width:36px; }
 .fs-btn { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; min-width:38px; padding:6px 9px; font-size:17px; line-height:1; }
-.fs-food { display:flex; align-items:center; gap:8px; white-space:nowrap; background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
+.pills { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.pills-label { color:var(--muted); font-size:.85em; margin-right:2px; }
+.pill { background:var(--panel); border:1px solid var(--stroke); border-radius:999px; min-height:38px; padding:6px 12px; white-space:nowrap; opacity:.72; }
+.pill:disabled { opacity:.4; cursor:not-allowed; }
+.pill[aria-pressed="true"] { background:#356294; border-color:#78c7fa; color:#fff; opacity:1; }
+.fs-pills { display:flex; flex-wrap:wrap; gap:6px; }
 .fs { position:fixed; inset:0; z-index:8; display:flex; flex-direction:column; background:var(--skistar-bg, #0e1927); color:var(--skistar-text, #edf3fa);
   padding:max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   --surface: var(--skistar-surface, #172536); --panel: var(--skistar-panel, #203247); --stroke: var(--skistar-stroke, #3e556e); --muted: var(--skistar-muted, #b4c8d9); --green: var(--skistar-open-text, #98ebac); }
@@ -207,12 +214,13 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 /* Layout follows the card's own width (works in narrow dashboard columns, not just on phones). */
 @container (max-width:810px) {
   .columns { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+  .columns.lists-1, .columns.lists-0 { grid-template-columns:minmax(0, 1fr); }
   .map { grid-column:1 / -1; }
   .list { height:auto; min-height:0; }
   .list ul { flex:none; max-height:40vh; }
 }
 @container (max-width:560px) {
-  .columns { grid-template-columns:minmax(0, 1fr); }
+  .columns, .columns.lists-1, .columns.lists-0 { grid-template-columns:minmax(0, 1fr); }
   .list h2 { flex-wrap:wrap; }
   .list { height:auto; min-height:0; }
   .list ul { flex:none; max-height:50vh; }
@@ -230,6 +238,8 @@ class SkiStarMapCard extends HTMLElement {
     this._selected = "";
     this._forced = "";
     this._closed = false;
+    this._kinds = { lift: true, slope: true };
+    this._camsOn = true;
     this._rows = new Map();
     this._markers = new Map();
     this._items = new Map();
@@ -431,20 +441,10 @@ class SkiStarMapCard extends HTMLElement {
     this._fillResorts();
     this._select = el("select", null, { "aria-label": t.allAreas });
     this._select.addEventListener("change", () => { this._area = this._select.value; this._selected = ""; this._render(); });
-    const toggle = el("label", t.showClosed);
-    const box = el("input", null, { type: "checkbox" });
-    box.checked = this._closed;
-    this._closedBox = box;
-    box.addEventListener("change", () => { this._closed = box.checked; this._render(); });
-    toggle.prepend(box);
     this._foodOn = this._foodOn === true;
-    const foodToggle = el("label", t.showFood);
-    const foodBox = el("input", null, { type: "checkbox" });
-    foodBox.checked = this._foodOn;
-    foodBox.addEventListener("change", () => { this._foodOn = foodBox.checked; this._render(); });
-    foodToggle.prepend(foodBox);
-    foodToggle.hidden = true;
-    this._foodToggle = foodToggle;
+    // One row of "Show ..." pills: closed, lifts, slopes, cameras, restaurants. A pill that is off hides that layer.
+    this._pillSets = [];
+    const pills = this._makePills(["closed", "lift", "slope", "cam", "food"], "pills", true);
     const lang = el("div", null, { class: "lang", role: "group", "aria-label": "Language" });
     for (const [code, caption] of [["en", "EN"], ["nb", "NO"], ["sv", "SE"]]) {
       const b = el("button", caption, { type: "button", "aria-pressed": String(this._lang === code) });
@@ -452,9 +452,9 @@ class SkiStarMapCard extends HTMLElement {
       lang.append(b);
     }
     lang.hidden = this._config.show_language_switch === false;
-    filters.append(this._resortSelect, this._star, this._pickBtn, this._select, toggle, foodToggle, lang);
+    filters.append(this._resortSelect, this._star, this._pickBtn, this._select, lang);
     this._hint = el("p", null, { class: "weather more-resorts" });
-    header.append(titleBox, filters, this._hint);
+    header.append(titleBox, filters, pills, this._hint);
 
     const columns = el("div", null, { class: "columns" });
     const mapColumn = el("section", null, { class: "map" });
@@ -476,14 +476,11 @@ class SkiStarMapCard extends HTMLElement {
     this._mapSelect = el("select", null, { "aria-label": t.mapChoose, class: "map-select" });
     this._mapSelect.hidden = true;
     this._mapSelect.addEventListener("change", () => { this._mapChoice = this._mapSelect.value; this._selected = ""; this._render(); });
-    this._fsFood = el("label", t.showFood, { class: "fs-food" });
-    const fsFoodBox = el("input", null, { type: "checkbox" });
-    fsFoodBox.addEventListener("change", () => { this._foodOn = fsFoodBox.checked; this._render(); });
-    this._fsFood.prepend(fsFoodBox);
-    this._fsFood.hidden = true;
+    this._fsPills = this._makePills(["lift", "slope", "cam", "food"], "fs-pills", false);
+    this._fsPills.hidden = true;
     this._fsButton = el("button", "⛶", { type: "button", class: "fs-btn", "aria-label": t.fullScreen, title: t.fullScreen });
     this._fsButton.addEventListener("click", () => (this._fsOpen ? this._closeFull() : this._openFull()));
-    mapTools.append(this._mapSelect, this._fsFood, this._camButton, zoomControls, this._fsButton);
+    mapTools.append(this._mapSelect, this._fsPills, this._camButton, zoomControls, this._fsButton);
     mapHeader.append(el("h2", t.mapTitle), mapTools);
     this._canvas = el("div", null, { class: "canvas", tabindex: "0", "aria-label": t.mapLabel });
     this._stage = el("div", null, { class: "stage" });
@@ -524,12 +521,48 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   // Zoom keeping a focal point (canvas pixel coords; default = centre) fixed on screen.
+  _pillSpecs() {
+    const t = this._t;
+    return {
+      closed: { icon: "🔒", text: t.closed, full: t.showClosed, get: () => this._closed, set: (v) => { this._closed = v; } },
+      lift: { icon: "🚡", text: t.lifts, full: t.showLifts, get: () => this._kinds.lift !== false, set: (v) => this._setKind("lift", v) },
+      slope: { icon: "⛷️", text: t.slopes, full: t.showSlopes, get: () => this._kinds.slope !== false, set: (v) => this._setKind("slope", v) },
+      cam: { icon: "📷", text: t.cameras, full: t.showCams, get: () => this._camsOn !== false, set: (v) => { this._camsOn = v; } },
+      food: { icon: "🍴", text: t.foodShort, full: t.showFood, get: () => this._foodOn === true, set: (v) => { this._foodOn = v; } },
+    };
+  }
+
+  // A row of toggle pills (same buttons on iPhone, iPad and desktop; they wrap). Each keeps its state in the card.
+  _makePills(keys, cls, withLabel) {
+    const specs = this._pillSpecs();
+    const wrap = el("div", null, { class: cls, role: "group", "aria-label": this._t.showLabel });
+    if (withLabel) wrap.append(el("span", this._t.showLabel, { class: "pills-label" }));
+    const buttons = new Map();
+    for (const key of keys) {
+      const spec = specs[key];
+      const b = el("button", `${spec.icon} ${spec.text}`, { type: "button", class: "pill", "aria-label": spec.full, title: spec.full, "aria-pressed": String(!!spec.get()) });
+      b.addEventListener("click", () => { spec.set(!spec.get()); this._render(); });
+      buttons.set(key, { b, spec });
+      wrap.append(b);
+    }
+    this._pillSets.push(buttons);
+    return wrap;
+  }
+
   _syncFs() {
-    if (!this._fsFood) return;
-    const food = !!(this._foodToggle && !this._foodToggle.hidden);
-    this._fsFood.hidden = !(this._fsOpen && food);
-    const box = this._fsFood.querySelector("input");
-    if (box) box.checked = this._foodOn === true;
+    if (!this._fsPills) return;
+    for (const buttons of this._pillSets || []) {
+      for (const [key, { b, spec }] of buttons) {
+        // Closed only adds closed items to the Lifts and Slopes layers: nothing to add when both are off.
+        const idle = key === "closed" && this._kinds.lift === false && this._kinds.slope === false;
+        b.disabled = idle;
+        b.title = idle ? this._t.closedNeeds : spec.full;
+        b.setAttribute("aria-pressed", String(!!spec.get() && !idle));
+        if (key === "food") b.hidden = !this._hasFood;
+        if (key === "cam") b.hidden = !this._hasCams;
+      }
+    }
+    this._fsPills.hidden = !this._fsOpen;
     const t = this._t;
     this._fsButton.textContent = this._fsOpen ? "✕" : "⛶";
     this._fsButton.title = this._fsButton.ariaLabel = this._fsOpen ? t.fullScreenClose : t.fullScreen;
@@ -791,7 +824,7 @@ class SkiStarMapCard extends HTMLElement {
     for (const s of shown) for (const item of areas[s].items || []) this._items.set(item.id, { ...item, areaName: areas[s].name, areaSlug: s });
     if (this._forced && this._selected !== this._forced) this._forced = "";
     // Closed items stay hidden unless "Show closed" is on; the one pressed in the issues banner is shown on its own.
-    const visible = [...this._items.values()].filter((i) => this._closed || i.open || i.id === this._forced);
+    const visible = [...this._items.values()].filter((i) => i.id === this._forced || (this._kinds[i.kind] !== false && (this._closed || i.open)));
     // Some resorts (e.g. Åre, Sälen) have a separate piste map per area: show one map at a time.
     const maps = [];
     for (const s of shown) {
@@ -847,7 +880,9 @@ class SkiStarMapCard extends HTMLElement {
 
     const allCams = this._cams;
     this._camButton.hidden = !allCams.length;
-    for (const cam of allCams.filter((c) => map && c.point && c.map === map.url)) {
+    const camPins = allCams.filter((c) => map && c.point && c.map === map.url);
+    this._hasCams = camPins.length > 0;
+    for (const cam of this._camsOn === false ? [] : camPins) {
       const b = el("button", null, { type: "button", class: "cam", "aria-label": t.camMarker(cam.name), title: cam.name });
       b.textContent = "📷";
       b.style.left = `${(100 * cam.point[0]) / map.width}%`;
@@ -857,7 +892,7 @@ class SkiStarMapCard extends HTMLElement {
     }
 
     const foodPins = (this._data?.food_pins || []).filter((f) => map && f.map === map.url);
-    this._foodToggle.hidden = !foodPins.length;
+    this._hasFood = foodPins.length > 0;
     this._syncFs();
     if (this._foodOn) {
       for (const pin of foodPins) {
@@ -872,7 +907,11 @@ class SkiStarMapCard extends HTMLElement {
 
     this._rows = new Map();
     for (const kind of ["lift", "slope"]) this._renderList(kind, visible.filter((i) => i.kind === kind));
-    this._lists.lift.hidden = this._lists.slope.hidden = !cfg.show_lists;
+    this._lists.lift.hidden = !cfg.show_lists || this._kinds.lift === false;
+    this._lists.slope.hidden = !cfg.show_lists || this._kinds.slope === false;
+    const listCount = (this._lists.lift.hidden ? 0 : 1) + (this._lists.slope.hidden ? 0 : 1);
+    this._columns.classList.toggle("lists-1", listCount === 1);
+    this._columns.classList.toggle("lists-0", listCount === 0);
     this._renderWeather(shown.length ? [areas[shown[0]].name, areas[shown[0]]] : null);
     const missing = usable && shown.some((s) => !areas[s]?.items);
     if (missing) { this._message.hidden = false; this._message.textContent = t.missing; }
@@ -948,6 +987,12 @@ class SkiStarMapCard extends HTMLElement {
     if (row && list) list.scrollTop = row.offsetTop - list.offsetTop - list.clientHeight / 2;
   }
 
+  // Show lifts / Show slopes: hiding a kind also drops its highlight.
+  _setKind(kind, on) {
+    this._kinds[kind] = on;
+    if (!on && this._items.get(this._selected)?.kind === kind) { this._forced = ""; this._selected = ""; }
+  }
+
   // Pressing the highlighted lift/slope again removes the highlight (a revealed closed item goes away again).
   _clearSelection() {
     const wasForced = !!this._forced;
@@ -968,6 +1013,7 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   _selectItem(item, center) {
+    if (this._kinds[item.kind] === false) { this._kinds[item.kind] = true; this._render(); }
     if (this._forced && item.id !== this._forced) { this._forced = ""; this._selected = item.id; this._render(); }
     const itemMap = this._data?.areas?.[item.areaSlug]?.map?.url;
     if (itemMap && this._map && itemMap !== this._map.url) {
