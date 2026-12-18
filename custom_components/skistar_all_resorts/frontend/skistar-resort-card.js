@@ -8,7 +8,7 @@
  */
 const TEXT = {
   en: {
-    title: "SkiStar", allAreas: "All areas", showClosed: "Show closed", showLifts: "Show lifts", showSlopes: "Show slopes", showCams: "Show cameras", showLabel: "Show", foodShort: "Restaurants", closedNeeds: "Turn on Lifts or Slopes first", mapTitle: "Piste map", mapLabel: "Map area",
+    title: "SkiStar", allAreas: "All areas", showClosed: "Show closed", showLifts: "Show lifts", showSlopes: "Show slopes", showCams: "Show cameras", showLabel: "Show", foodShort: "Restaurants", closedNeeds: "Turn on Lifts or Slopes first", noticeShort: "Notices", showNotices: "Show notifications", mapTitle: "Piste map", mapLabel: "Map area",
     lifts: "Lifts", slopes: "Slopes", open: "Open", closed: "Closed", openCount: (n) => `${n} running`,
     todayCount: (n) => `${n} open today`, until: (h) => `Running · until ${h}`, opensAt: (h) => `Opens ${h}`, closedDay: "Closed for the day", hours: "Hours",
     pick: "Select a marker or a name in the lists.", noPosition: "SkiStar has no map position for this item.",
@@ -22,7 +22,7 @@ const TEXT = {
     showFood: "Show restaurants", pickResorts: "Choose resorts to show", pickResortsTitle: "Resorts to show", pickResortsHint: "Saved in this browser. At least one resort must stay selected.", foodMarker: (n, c) => `Restaurants: ${n} (${c})`, foodTitle: (n, c) => `${n} · ${c} ${c === 1 ? "place" : "places"}`, foodCall: "Call", foodMap: "Google Maps", foodBook: "Book a table", foodTags: {},
   },
   nb: {
-    title: "SkiStar", allAreas: "Alle områder", showClosed: "Vis stengte", showLifts: "Vis heiser", showSlopes: "Vis bakker", showCams: "Vis kameraer", showLabel: "Vis", foodShort: "Restauranter", closedNeeds: "Slå på Heiser eller Bakker først", mapTitle: "Løypekart", mapLabel: "Kartområde",
+    title: "SkiStar", allAreas: "Alle områder", showClosed: "Vis stengte", showLifts: "Vis heiser", showSlopes: "Vis bakker", showCams: "Vis kameraer", showLabel: "Vis", foodShort: "Restauranter", closedNeeds: "Slå på Heiser eller Bakker først", noticeShort: "Driftsmeldinger", showNotices: "Vis driftsmeldinger", mapTitle: "Løypekart", mapLabel: "Kartområde",
     lifts: "Heiser", slopes: "Bakker", open: "Åpen", closed: "Stengt", openCount: (n) => `${n} i drift`,
     todayCount: (n) => `${n} åpne i dag`, until: (h) => `I drift · til ${h}`, opensAt: (h) => `Åpner ${h}`, closedDay: "Stengt for dagen", hours: "Åpningstid",
     pick: "Velg en markør eller et navn i listene.", noPosition: "SkiStar har ingen kartposisjon for dette punktet.",
@@ -37,7 +37,7 @@ const TEXT = {
     foodTags: { "Lunch": "Lunsj", "Dinner": "Middag", "Breakfast": "Frokost", "Located at the slope": "Ved bakken", "Child-friendly": "Barnevennlig", "Reservations": "Bordbestilling", "Open in summer": "Åpen om sommeren", "Takeaway": "Take away", "Delivery": "Levering" },
   },
   sv: {
-    title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", showLifts: "Visa liftar", showSlopes: "Visa backar", showCams: "Visa kameror", showLabel: "Visa", foodShort: "Restauranger", closedNeeds: "Slå på Liftar eller Backar först", mapTitle: "Pistkarta", mapLabel: "Kartområde",
+    title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", showLifts: "Visa liftar", showSlopes: "Visa backar", showCams: "Visa kameror", showLabel: "Visa", foodShort: "Restauranger", closedNeeds: "Slå på Liftar eller Backar först", noticeShort: "Driftinformation", showNotices: "Visa driftinformation", mapTitle: "Pistkarta", mapLabel: "Kartområde",
     lifts: "Liftar", slopes: "Backar", open: "Öppen", closed: "Stängd", openCount: (n) => `${n} i drift`,
     todayCount: (n) => `${n} öppna idag`, until: (h) => `I drift · till ${h}`, opensAt: (h) => `Öppnar ${h}`, closedDay: "Stängd för dagen", hours: "Öppettider",
     pick: "Välj en markör eller ett namn i listorna.", noPosition: "SkiStar har ingen kartposition för den här punkten.",
@@ -106,16 +106,26 @@ h1 { font-size:clamp(24px, 3vw, 38px); }
 h2 { font-size:18px; }
 h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right; }
 .weather, .message { color:var(--muted); margin-top:8px; line-height:1.55; }
-.notice { margin:12px 0 0; padding:10px 14px; border:1px solid #d9a441; border-left-width:5px; border-radius:10px; background:rgba(217,164,65,.14); line-height:1.5; }
-.notice strong { display:block; font-size:.85em; letter-spacing:.04em; text-transform:uppercase; color:#f0c36b; }
-.notice small { display:block; color:var(--muted); margin-top:2px; }
-.notice-item { display:block; width:100%; margin:2px 0; padding:4px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.controls { display:flex; flex-direction:column; align-items:stretch; gap:14px; min-width:0; }
+.notice { margin:12px 0 0; padding:8px 12px; border:1px solid #d9a441; border-left-width:5px; border-radius:10px; background:rgba(217,164,65,.14); line-height:1.5; }
+.notice strong { display:block; margin-bottom:2px; font-size:.78em; letter-spacing:.04em; text-transform:uppercase; color:#f0c36b; }
+.notice small { display:block; color:var(--muted); font-size:.82em; margin-top:1px; line-height:1.3; }
+.notice-item { display:flex; align-items:flex-start; gap:7px; width:100%; margin:1px 0; padding:3px 6px; border:0; border-radius:6px; background:transparent; color:inherit; font:inherit; line-height:1.3; text-align:left; cursor:pointer; }
+/* Mouse or trackpad (desktop): tighter lines. Touch screens keep the roomier tap size above. */
+@media (pointer:fine) {
+  .notice-item { gap:6px; margin:0; padding:1px 6px; line-height:1.25; }
+}
 .notice-item:hover, .notice-item:focus-visible { background:rgba(255,255,255,.1); outline:none; }
-.notice-item b { display:inline-block; min-width:1.8em; margin-right:6px; padding:0 6px; border-radius:6px; background:rgba(217,164,65,.35); text-align:center; }
+.notice-text { min-width:0; }
+.notice-item b { flex:none; box-sizing:border-box; min-width:3.1em; /* same width for every code so the text lines up */ margin:.12em 0 0; padding:0 4px; font-size:.82em; line-height:1.45; border-radius:5px; background:rgba(217,164,65,.35); text-align:center; }
 .message { margin:0 0 14px; }
 .filters select, .filters label, .zoom button { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
 .filters label { display:flex; align-items:center; gap:8px; white-space:nowrap; }
 .filters input { accent-color:#78c7fa; }
+/* Fixed widths so the control row looks the same for every resort. */
+.resort-select { width:9.5em; }
+.filters select:not(.resort-select) { width:13.5em; max-width:100%; }
+.filters select:disabled { opacity:.45; cursor:default; }
 .star { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; min-width:38px; font-size:18px; color:inherit; cursor:pointer; }
 .star.on { color:#ffd34d; }
 .columns { display:grid; grid-template-columns:minmax(0, 2.7fr) minmax(148px, 1fr) minmax(138px, 1fr); gap:12px; align-items:stretch; }
@@ -140,16 +150,16 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
   --surface: var(--skistar-surface, #172536); --panel: var(--skistar-panel, #203247); --stroke: var(--skistar-stroke, #3e556e); --muted: var(--skistar-muted, #b4c8d9); --green: var(--skistar-open-text, #98ebac); }
 .fs[hidden] { display:none; }
 .fs .map { flex:1; min-height:0; display:flex; flex-direction:column; }
-.fs .canvas { flex:1; min-height:0; max-height:none; display:flex; flex-direction:column; }
+.fs .canvas { flex:1; min-height:0; max-height:none; aspect-ratio:auto; display:flex; flex-direction:column; }
 .fs .stage { flex:none; margin:auto 0; }
-.canvas { position:relative; overflow:auto; overscroll-behavior:contain; max-height:var(--skistar-map-height, 70vh); background:#182b40;
+.canvas { position:relative; overflow:auto; overscroll-behavior:contain; max-height:var(--skistar-map-height, 70vh); aspect-ratio:1.65; display:flex; flex-direction:column; background:#182b40;
           cursor:grab; scrollbar-width:thin; scrollbar-color:#78c7fa #0e1927; touch-action:pan-x pan-y; }
 .canvas.dragging { cursor:grabbing; user-select:none; }
 .canvas.dragging .pin { pointer-events:none; }
 .canvas::-webkit-scrollbar { width:10px; height:10px; }
 .canvas::-webkit-scrollbar-thumb { background:#78c7fa; border-radius:6px; border:2px solid #0e1927; }
 .canvas::-webkit-scrollbar-track { background:#0e1927; }
-.stage { position:relative; width:100%; }
+.stage { position:relative; width:100%; flex:none; margin:auto 0; }
 .stage img { width:100%; height:100%; display:block; object-fit:fill; pointer-events:none; }
 .markers { position:absolute; inset:0; }
 .pin { position:absolute; transform:translate(-50%, -50%); display:grid; place-items:center; min-width:26px; min-height:26px; padding:0 4px;
@@ -418,6 +428,7 @@ class SkiStarMapCard extends HTMLElement {
     this._zoom = 1;
     this._body = el("section", null, { class: "board" });
     const header = el("div", null, { class: "header" });
+    this._header = header;
     const titleBox = el("div");
     this._title = el("h1");
     this._weather = el("p", null, { class: "weather" });
@@ -444,7 +455,7 @@ class SkiStarMapCard extends HTMLElement {
     this._foodOn = this._foodOn === true;
     // One row of "Show ..." pills: closed, lifts, slopes, cameras, restaurants. A pill that is off hides that layer.
     this._pillSets = [];
-    const pills = this._makePills(["closed", "lift", "slope", "cam", "food"], "pills", true);
+    const pills = this._makePills(["closed", "lift", "slope", "cam", "food", "notice"], "pills", false);
     const lang = el("div", null, { class: "lang", role: "group", "aria-label": "Language" });
     for (const [code, caption] of [["en", "EN"], ["nb", "NO"], ["sv", "SE"]]) {
       const b = el("button", caption, { type: "button", "aria-pressed": String(this._lang === code) });
@@ -454,7 +465,10 @@ class SkiStarMapCard extends HTMLElement {
     lang.hidden = this._config.show_language_switch === false;
     filters.append(this._resortSelect, this._star, this._pickBtn, this._select, lang);
     this._hint = el("p", null, { class: "weather more-resorts" });
-    header.append(titleBox, filters, pills, this._hint);
+    // Controls and the notification box are siblings so a wide card can put them side by side.
+    const controls = el("div", null, { class: "controls" });
+    controls.append(filters, pills, this._hint);
+    header.append(titleBox, controls);
 
     const columns = el("div", null, { class: "columns" });
     const mapColumn = el("section", null, { class: "map" });
@@ -528,6 +542,7 @@ class SkiStarMapCard extends HTMLElement {
       lift: { icon: "🚡", text: t.lifts, full: t.showLifts, get: () => this._kinds.lift !== false, set: (v) => this._setKind("lift", v) },
       slope: { icon: "⛷️", text: t.slopes, full: t.showSlopes, get: () => this._kinds.slope !== false, set: (v) => this._setKind("slope", v) },
       cam: { icon: "📷", text: t.cameras, full: t.showCams, get: () => this._camsOn !== false, set: (v) => { this._camsOn = v; } },
+      notice: { icon: "🔔", text: t.noticeShort, full: t.showNotices, get: () => this._noticeOn !== false, set: (v) => { this._noticeOn = v; } },
       food: { icon: "🍴", text: t.foodShort, full: t.showFood, get: () => this._foodOn === true, set: (v) => { this._foodOn = v; } },
     };
   }
@@ -558,8 +573,18 @@ class SkiStarMapCard extends HTMLElement {
         b.disabled = idle;
         b.title = idle ? this._t.closedNeeds : spec.full;
         b.setAttribute("aria-pressed", String(!!spec.get() && !idle));
-        if (key === "food") b.hidden = !this._hasFood;
-        if (key === "cam") b.hidden = !this._hasCams;
+        // Cameras / Restaurants stay in the row (dimmed) when this map has none, so the row does not move.
+        if ((key === "food" && !this._hasFood) || (key === "cam" && !this._hasCams)) {
+          b.disabled = true;
+          b.setAttribute("aria-pressed", "false");
+        } else if (key === "food" || key === "cam") b.disabled = false;
+        if (key === "notice") {
+          // Count of current notices on the pill; dimmed (not removed) when there are none, so the row stays put.
+          const n = this._noticeCount || 0;
+          b.textContent = `${spec.icon} ${spec.text}${n ? ` ${n}` : ""}`;
+          b.disabled = !n;
+          if (!n) b.setAttribute("aria-pressed", "false");
+        }
       }
     }
     this._fsPills.hidden = !this._fsOpen;
@@ -775,11 +800,13 @@ class SkiStarMapCard extends HTMLElement {
     const noticeAreas = this._data?.areas || {};
     const noticeSlugs = (cfg.areas?.length ? cfg.areas : Object.keys(noticeAreas)).filter((k) => noticeAreas[k]);
     const issues = [];
-    const line = (item, text, badge = true) => {
+    const line = (item, text, badge = true, when = "") => {
       // A lift/slope that is on the map/lists: pressing its line highlights it like pressing its marker or list row.
       const b = el("button", null, { type: "button", class: "notice-item" });
       if (badge && item?.number) b.append(el("b", item.number));
-      b.append(document.createTextNode(text));
+      const body = el("span", text, { class: "notice-text" });
+      if (when) body.append(el("small", when));
+      b.append(body);
       b.addEventListener("click", () => this._focusIssue(item.id));
       return b;
     };
@@ -788,18 +815,28 @@ class SkiStarMapCard extends HTMLElement {
     if (notice?.issue) {
       const text = notice.text.toLowerCase();
       const hit = everyItem.find((i) => i.name && i.name.length > 3 && text.includes(i.name.toLowerCase()));
-      issues.push(hit ? line(hit, notice.text, false) : el("span", notice.text));
+      // SkiStar publishes the notice text in English only; the label and time are translated. The time belongs to this
+      // message only (the lift/slope status lines below carry no time of their own).
+      const when = notice.published ? `${t.published}: ${notice.published}` : "";
+      if (hit) issues.push(line(hit, notice.text, false, when));
+      else {
+        const msg = el("span", notice.text);
+        if (when) msg.append(el("small", when));
+        issues.push(msg);
+      }
     }
     for (const item of everyItem) {
       if (!/^Closed due to/i.test(item.status || "")) continue;
       const name = item.name && item.name !== item.number ? `${item.name}: ` : "";
       issues.push(line(item, `${name}${this._note(item.status)}`));
     }
-    this._notice.hidden = !issues.length;
+    this._noticeCount = issues.length;
+    this._notice.hidden = !issues.length || this._noticeOn === false;
+    this._syncFs();
     if (issues.length) {
-      // SkiStar publishes the notice text in English only; label and time are translated.
-      const when = notice?.issue && notice.published ? [el("small", `${t.published}: ${notice.published}`)] : [];
-      this._notice.replaceChildren(el("strong", t.noticeTitle), ...issues, ...when);
+      const list = el("div", null, { class: "notice-list" });
+      list.append(...issues);
+      this._notice.replaceChildren(el("strong", t.noticeTitle), list);
     }
     const areas = this._data?.areas || {};
     const allowed = cfg.areas?.length ? cfg.areas : Object.keys(areas);
@@ -812,7 +849,8 @@ class SkiStarMapCard extends HTMLElement {
     }
     if (!slugs.includes(this._area)) this._area = "";
     this._select.value = this._area;
-    this._select.hidden = slugs.length < 2;
+    // Kept in place (dimmed) for a resort with a single area, so the row does not move between resorts.
+    this._select.disabled = slugs.length < 2;
 
     const usable = !this._error && slugs.length > 0;
     this._message.hidden = usable;
