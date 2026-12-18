@@ -259,13 +259,13 @@ class SkiStarMapCard extends HTMLElement {
   }
 
   static getConfigElement() { return document.createElement("skistar-resort-card-editor"); }
-  static getStubConfig() { return { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false }; }
+  static getStubConfig() { return { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false, notices_start_hidden: true }; }
   getCardSize() { return 12; }
 
   setConfig(config) {
-    this._config = { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false, ...config };
+    this._config = { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false, notices_start_hidden: true, ...config };
     this._closed = !!this._config.show_closed;
-    // notices_start_hidden: the banner starts hidden (the yellow-ringed Notices pill brings it back).
+    // notices_start_hidden (default true): the banner starts hidden; the yellow-ringed Notices pill brings it back.
     this._noticeOn = !this._config.notices_start_hidden;
     this._build();
     this._render();
@@ -1119,7 +1119,8 @@ class SkiStarMapCard extends HTMLElement {
 }
 
 class SkiStarMapCardEditor extends HTMLElement {
-  setConfig(config) { this._config = config; this._draw(); }
+  // Show the real default (hidden) in the form when the card YAML does not set it.
+  setConfig(config) { this._config = { notices_start_hidden: true, ...config }; this._draw(); }
   set hass(hass) { this._hass = hass; if (this._form) this._form.hass = hass; }
   _draw() {
     if (!this._form) {
@@ -1141,7 +1142,7 @@ class SkiStarMapCardEditor extends HTMLElement {
       { name: "show_weather", label: "Show weather and snow", selector: { boolean: {} } },
       { name: "show_lists", label: "Show lift and slope lists", selector: { boolean: {} } },
       { name: "show_closed", label: "Show closed lifts and slopes", selector: { boolean: {} } },
-      { name: "notices_start_hidden", label: "Start with the operational notifications hidden (viewers can show them with the Notices button)", selector: { boolean: {} } },
+      { name: "notices_start_hidden", label: "Start with the operational notifications hidden (on by default; viewers can show them with the Notices button)", selector: { boolean: {} } },
     ];
     this._form.data = this._config;
   }

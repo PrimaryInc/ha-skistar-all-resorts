@@ -25,7 +25,7 @@ from .coordinator import SkiStarConfigEntry, SkiStarCoordinator
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CARD_URL = f"/{DOMAIN}_static/skistar-resort-card.js"
-CARD_VERSION = "0.2.7"
+CARD_VERSION = "0.2.8"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
