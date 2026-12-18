@@ -265,6 +265,8 @@ class SkiStarMapCard extends HTMLElement {
   setConfig(config) {
     this._config = { language: "en", show_language_switch: true, show_cameras: true, show_legend: true, show_weather: true, show_lists: true, show_closed: false, ...config };
     this._closed = !!this._config.show_closed;
+    // notices_start_hidden: the banner starts hidden (the yellow-ringed Notices pill brings it back).
+    this._noticeOn = !this._config.notices_start_hidden;
     this._build();
     this._render();
     if (this._hass) this._load();
@@ -1139,6 +1141,7 @@ class SkiStarMapCardEditor extends HTMLElement {
       { name: "show_weather", label: "Show weather and snow", selector: { boolean: {} } },
       { name: "show_lists", label: "Show lift and slope lists", selector: { boolean: {} } },
       { name: "show_closed", label: "Show closed lifts and slopes", selector: { boolean: {} } },
+      { name: "notices_start_hidden", label: "Start with the operational notifications hidden (viewers can show them with the Notices button)", selector: { boolean: {} } },
     ];
     this._form.data = this._config;
   }
