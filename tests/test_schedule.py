@@ -156,3 +156,100 @@ def test_lifts_running_past_the_slope_hours_get_a_note():
     assert note == {"kind": "later", "start": "09:00", "end": "19:00"}
     _, quiet = hours.annotate(a, datetime(2026, 12, 23, 12, 0))
     assert "window" not in quiet["s1"] and hours.active_note([quiet], a["items"], None, datetime(2026, 12, 23, 12, 0)) is None
+
+
+VEMDALEN_AREAS = {
+    "vemdalsskalet": "vemdalsskalet", "björnrike": "bjornrike", "klövsjö": "klovsjo",
+    "storhogna": "klovsjo", "klövsjö/storhogna": "klovsjo",
+}
+
+
+def vemdalen():
+    return schedule.parse_schedule((ROOT / "fixtures" / "schedule_vemdalen.html").read_text(encoding="utf8"), VEMDALEN_AREAS)
+
+
+def test_vemdalen_windows():
+    windows = vemdalen()
+    assert kinds(windows) == ["late", "regular"]
+    late = [w for w in windows if w["kind"] == "late"]
+    assert {w["area"] for w in late} == {"vemdalsskalet", "bjornrike", "klovsjo"}
+    assert all((w["start"], w["end"]) == ("09:00", "19:00") for w in late)
+    bjorn = [w for w in late if w["area"] == "bjornrike"]
+    assert [w["days"] for w in bjorn] == [[2, 4], [4], [2, 4]]
+    # regular slope hours follow "other lifts" (selected lifts run later), then 16:30 for the late season
+    assert hours.regular_hours(hours.for_area(windows, "bjornrike"), date(2026, 12, 20)) == ["09:00", "15:00"]
+    assert hours.regular_hours(hours.for_area(windows, "bjornrike"), date(2027, 1, 30)) == ["09:00", "16:00"]
+    assert hours.regular_hours(hours.for_area(windows, "bjornrike"), date(2027, 3, 1)) == ["09:00", "16:30"]
+    assert hours.regular_hours(hours.for_area(windows, "bjornrike"), date(2027, 4, 15)) is None  # closed from 12 April
+    assert hours.regular_hours(hours.for_area(windows, "vemdalsskalet"), date(2027, 4, 15)) == ["09:00", "16:30"]
+
+
+def test_vemdalen_wednesday_evening_only_in_bjornrike():
+    windows = vemdalen()
+    when = datetime(2026, 12, 23, 17, 30)  # a Wednesday: Björnrike (Wed/Fri) has late lifts, the others do not
+    assert hours.extra_window(hours.for_area(windows, "bjornrike"), when)["kind"] == "late"
+    assert hours.extra_window(hours.for_area(windows, "vemdalsskalet"), when) is None
+    assert hours.extra_window(hours.for_area(windows, "klovsjo"), when) is None
+    lifts = [{"id": "l1", "kind": "lift", "open": True, "hours": ["09:00", "19:00"]},
+             {"id": "s1", "kind": "slope", "open": True}]
+    _, p = hours.annotate({"hours_table": [], "items": lifts}, when, windows, "bjornrike")
+    assert p["s1"]["phase"] == "closed_for_day" and p["s1"]["window"] == "late"
+    note = hours.active_note([p], lifts, windows, when, ["bjornrike"])
+    assert note == {"kind": "late", "start": "09:00", "end": "19:00"}
+    _, other = hours.annotate({"hours_table": [], "items": lifts}, when, windows, "klovsjo")
+    assert other["s1"].get("window") == "later"  # a lift runs late, but no scheduled window: generic note
+
+
+SALEN_AREAS = {
+    "lindvallen": "lindvallen", "högfjället": "hogfjallet", "tandådalen": "tandadalen", "hundfjället": "hundfjallet",
+}
+
+
+def salen():
+    return schedule.parse_schedule((ROOT / "fixtures" / "schedule_salen.html").read_text(encoding="utf8"), SALEN_AREAS)
+
+
+def test_salen_selected_lifts_run_later():
+    windows = salen()
+    kinds = {w["kind"] for w in windows}
+    assert {"regular", "late", "morning"} <= kinds
+    # Lindvallen, a mid-January day: other lifts close 15:30, selected lifts 18:00
+    day = date(2027, 1, 12)
+    assert hours.regular_hours(hours.for_area(windows, "lindvallen"), day) == ["09:00", "15:30"]
+    late = [w for w in hours.for_area(windows, "lindvallen") if w["kind"] == "late" and hours.window_applies(w, day)]
+    assert late and late[0]["end"] == "18:00"
+
+
+def test_salen_christmas_eve_is_short():
+    windows = hours.for_area(salen(), "hogfjallet")
+    assert hours.regular_hours(windows, date(2026, 12, 24)) == ["09:00", "14:00"]
+    assert not [w for w in windows if w["kind"] == "late" and hours.window_applies(w, date(2026, 12, 24))]
+
+
+ARE_AREAS = {"åre by": "are-by", "högzon": "are-hogzon", "björnen": "are-bjornen", "duved/tegefjäll": "duved"}
+
+
+def are():
+    return schedule.parse_schedule((ROOT / "fixtures" / "schedule_are.html").read_text(encoding="utf8"), ARE_AREAS)
+
+
+def test_are_regular_and_late_hours():
+    windows = are()
+    jan, april = date(2027, 1, 12), date(2027, 3, 10)
+    assert hours.regular_hours(hours.for_area(windows, "are-by"), jan) == ["09:30", "15:00"]
+    assert hours.regular_hours(hours.for_area(windows, "are-by"), april) == ["09:00", "16:30"]
+    assert hours.regular_hours(hours.for_area(windows, "are-by"), date(2026, 12, 24)) == ["09:30", "15:00"]
+    late = [w for w in hours.for_area(windows, "are-by") if w["kind"] == "late" and hours.window_applies(w, april)]
+    assert late and late[0]["end"] == "22:00"  # Bergbanan
+    lit = [w for w in hours.for_area(windows, "are-bjornen") if w["kind"] == "late" and hours.window_applies(w, jan)]
+    assert lit and lit[0]["end"] == "18:00"
+
+
+def test_are_evening_skiing_not_wednesday_or_new_years_eve():
+    windows = hours.for_area(are(), "are-by")
+    evening = [w for w in windows if w["kind"] == "evening"]
+    assert len(evening) == 1
+    assert hours.window_applies(evening[0], date(2026, 12, 25))  # Friday
+    assert not hours.window_applies(evening[0], date(2026, 12, 30))  # Wednesday
+    assert not hours.window_applies(evening[0], date(2026, 12, 31))
+    assert not hours.window_applies(evening[0], date(2027, 1, 4))

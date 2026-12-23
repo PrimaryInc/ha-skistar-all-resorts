@@ -25,7 +25,7 @@ from .coordinator import SkiStarConfigEntry, SkiStarCoordinator
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.SENSOR, Platform.BINARY_SENSOR]
 CARD_URL = f"/{DOMAIN}_static/skistar-resort-card.js"
-CARD_VERSION = "0.2.9"
+CARD_VERSION = "0.2.10"
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
@@ -82,10 +82,11 @@ async def ws_data(hass: HomeAssistant, connection, msg: dict) -> None:
     now = coordinator.now()
     areas = {}
     schedule = (coordinator.data or {}).get("schedule")
-    all_phases, all_items = [], []
+    all_phases, all_items, all_slugs = [], [], []
     for slug, area in (coordinator.data or {}).get("areas", {}).items():
-        area_hours, phases = hours.annotate(area, now, schedule)
+        area_hours, phases = hours.annotate(area, now, schedule, slug)
         all_phases.append(phases)
+        all_slugs.append(slug)
         all_items.extend(area["items"])
         items = [{**item, **phases[item["id"]]} for item in area["items"]]
         areas[slug] = {**area, "name": coordinator.area_name(slug), "items": items, "hours_today": area_hours}
@@ -96,7 +97,7 @@ async def ws_data(hass: HomeAssistant, connection, msg: dict) -> None:
             "entry_id": entries[0].entry_id,
             "resort": {"key": coordinator.resort, "name": resort["name"], "webcam_page": resort["webcams"]},
             "areas": areas,
-            "extra_hours": hours.active_note(all_phases, all_items, schedule, now),
+            "extra_hours": hours.active_note(all_phases, all_items, schedule, now, all_slugs),
             "notice": (coordinator.data or {}).get("notice"),
             "food_pins": place_food(coordinator.resort, (coordinator.data or {}).get("food"), areas),
             "cameras": place_cameras(coordinator.resort, (coordinator.data or {}).get("webcams", []), areas),

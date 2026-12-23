@@ -19,7 +19,7 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 TIMES = re.compile(r"(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})")
 
 PHASES_RUNNING = ("running", "open")
-EXTRA_KINDS = ("morning", "evening", "nonstop")
+EXTRA_KINDS = ("morning", "evening", "nonstop", "late")  # late = some lifts open late (Vemdalen)
 
 
 def parse_times(text: str | None) -> list[str] | None:
@@ -109,6 +109,11 @@ def window_applies(window: dict[str, Any], today: date) -> bool:
     return not any(_in_span(x[:2], x[2:], today) for x in window.get("except", []))
 
 
+def for_area(schedule: list[dict[str, Any]] | None, slug: str | None) -> list[dict[str, Any]]:
+    """The schedule windows that apply to one area: those for all areas plus that area's own."""
+    return [w for w in schedule or [] if w.get("area") in (None, slug)]
+
+
 def regular_hours(schedule: list[dict[str, Any]] | None, today: date) -> list[str] | None:
     """Regular opening hours from the season schedule (a single-date row such as Christmas Eve wins)."""
     best, best_rank = None, 0
@@ -133,7 +138,7 @@ def extra_window(schedule: list[dict[str, Any]] | None, now: datetime) -> dict[s
 
 
 def annotate(
-    area: dict[str, Any], now: datetime, schedule: list[dict[str, Any]] | None = None
+    area: dict[str, Any], now: datetime, schedule: list[dict[str, Any]] | None = None, slug: str | None = None
 ) -> tuple[list[str] | None, dict[str, dict[str, Any]]]:
     """Return (area hours today, {item id: {phase, hours}}).
 
@@ -147,6 +152,7 @@ def annotate(
     * otherwise, when a lift with its own hours runs after the slopes' regular hours, the closed
       slopes get `window` = "later" (the card then shows a note instead of claiming they're open).
     """
+    schedule = for_area(schedule, slug)
     area_hours = hours_for_day(area.get("hours_table", []), now.date()) or regular_hours(schedule, now.date())
     items = area.get("items", [])
     result = {
@@ -180,7 +186,7 @@ def annotate(
 
 def active_note(
     phases: list[dict[str, dict[str, Any]]], items: list[dict[str, Any]],
-    schedule: list[dict[str, Any]] | None, now: datetime,
+    schedule: list[dict[str, Any]] | None, now: datetime, slugs: list[str] | None = None,
 ) -> dict[str, str] | None:
     """What to tell the user while lifts run outside the slopes' regular hours.
 
@@ -195,7 +201,8 @@ def active_note(
     ]
     if not running:
         return None
-    window = extra_window(schedule, now)
+    windows = [extra_window(for_area(schedule, slug), now) for slug in (slugs or [None])]
+    window = next((w for w in windows if w and w["kind"] == "nonstop"), None) or next((w for w in windows if w), None)
     if window:
         return {"kind": window["kind"], "start": window["start"], "end": window["end"]}
     if any(v.get("window") == "later" for v in merged.values()):

@@ -53,7 +53,7 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             self._phases = (key, {})
         cache = self._phases[1]
         if slug not in cache:
-            cache[slug] = hours.annotate(area, now, (self.data or {}).get("schedule"))
+            cache[slug] = hours.annotate(area, now, (self.data or {}).get("schedule"), slug)
         return cache[slug]
 
     def area_hours(self, slug: str) -> list[str] | None:

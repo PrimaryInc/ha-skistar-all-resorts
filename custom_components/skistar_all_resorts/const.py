@@ -16,7 +16,7 @@ USER_AGENT = "HomeAssistant-SkiStarAllResorts/0.1"
 def _resort(
     key: str, name: str, tz: str, season: str, slopes: str, areas: dict[str, str],
     single: str | None = None, food: str = "food-and-entertainment",
-    schedule: str | None = None,
+    schedule: str | None = None, schedule_areas: dict[str, str] | None = None,
 ) -> dict:
     """Build a resort entry. Page paths follow SkiStar's site structure.
 
@@ -37,6 +37,8 @@ def _resort(
         "webcams": f"{base}/webcams-{key}/",
         "food": f"/en/ski-destinations/{key}/{season}/{food}/",
         "schedule": f"{base}/{schedule}/SimpleView/" if schedule else None,
+        # area names as the schedule page spells them (lower case) -> area slug, for windows that belong to one area
+        "schedule_areas": schedule_areas or {},
     }
 
 
@@ -56,17 +58,24 @@ RESORTS: dict[str, dict] = {
         "are-hogzon": "Åre Högzon",
         "are-bjornen": "Åre Björnen",
         "duved": "Duved",
-    }, food="mat-och-noje"),
+    }, food="mat-och-noje", schedule="opening-hours-lifts", schedule_areas={
+        "åre by": "are-by", "högzon": "are-hogzon", "björnen": "are-bjornen", "duved/tegefjäll": "duved",
+    }),
     "salen": _resort("salen", "Sälen", "Europe/Stockholm", "winter-in-salen", "weather-slopes", {
         "lindvallen": "Lindvallen",
         "hogfjallet": "Högfjället",
         "tandadalen": "Tandådalen",
         "hundfjallet": "Hundfjället",
+    }, schedule="opening-hours-lifts", schedule_areas={
+        "lindvallen": "lindvallen", "högfjället": "hogfjallet", "tandådalen": "tandadalen", "hundfjället": "hundfjallet",
     }),
     "vemdalen": _resort("vemdalen", "Vemdalen", "Europe/Stockholm", "winter-in-vemdalen", "weather-and-slopes", {
         "vemdalsskalet": "Vemdalsskalet",
         "bjornrike": "Björnrike",
         "klovsjo": "Klövsjö",
+    }, schedule="opening-hours-lifts", schedule_areas={
+        "vemdalsskalet": "vemdalsskalet", "björnrike": "bjornrike", "klövsjö": "klovsjo",
+        "storhogna": "klovsjo", "klövsjö/storhogna": "klovsjo",
     }),
 }
 

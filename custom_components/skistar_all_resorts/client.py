@@ -70,4 +70,4 @@ class SkiStarClient:
     async def async_get_schedule(self) -> list[dict[str, Any]] | None:
         """Fetch the season opening-hours windows (None when this resort's page isn't supported)."""
         path = self._resort.get("schedule")
-        return parse_schedule(await self._get(path)) if path else None
+        return parse_schedule(await self._get(path), self._resort.get("schedule_areas")) if path else None
