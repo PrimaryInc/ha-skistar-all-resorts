@@ -10,7 +10,7 @@ const TEXT = {
   en: {
     title: "SkiStar", allAreas: "All areas", showClosed: "Show closed", showLifts: "Show lifts", showSlopes: "Show slopes", showCams: "Show cameras", showLabel: "Show", foodShort: "Restaurants", closedNeeds: "Turn on Lifts or Slopes first", noticeShort: "Notices", showNotices: "Show notifications", mapTitle: "Piste map", mapLabel: "Map area",
     lifts: "Lifts", slopes: "Slopes", open: "Open", closed: "Closed", openCount: (n) => `${n} running`,
-    todayCount: (n) => `${n} open today`, until: (h) => `Running · until ${h}`, opensAt: (h) => `Opens ${h}`, closedDay: "Closed for the day", hours: "Hours",
+    todayCount: (n) => `${n} open today`, until: (h) => `Running · until ${h}`, opensAt: (h) => `Opens ${h}`, closedDay: "Closed for the day", outsideHours: (k) => k === "evening" ? "Open in the evening · lit slopes only" : k === "morning" ? "Open early · selected slopes only" : "Open outside regular hours · some slopes only", extraNote: (k, h) => k === "nonstop" ? `Non-stop skiing until ${h}` : k === "later" ? `Some lifts run until ${h}, outside the regular slope hours · only some slopes are open, see the lifts that are running` : `${k === "morning" ? "Corduroy morning" : "Evening skiing"} until ${h} · only ${k === "morning" ? "selected" : "lit"} slopes are open, see the lifts that are running`, hours: "Hours",
     pick: "Select a marker or a name in the lists.", noPosition: "SkiStar has no map position for this item.",
     none: (k) => `No ${k.toLowerCase()} to show.`, stale: "SkiStar data is not available right now.",
     missing: "Data is missing for one or more selected areas.",
@@ -24,7 +24,7 @@ const TEXT = {
   nb: {
     title: "SkiStar", allAreas: "Alle områder", showClosed: "Vis stengte", showLifts: "Vis heiser", showSlopes: "Vis bakker", showCams: "Vis kameraer", showLabel: "Vis", foodShort: "Restauranter", closedNeeds: "Slå på Heiser eller Bakker først", noticeShort: "Driftsmeldinger", showNotices: "Vis driftsmeldinger", mapTitle: "Løypekart", mapLabel: "Kartområde",
     lifts: "Heiser", slopes: "Bakker", open: "Åpen", closed: "Stengt", openCount: (n) => `${n} i drift`,
-    todayCount: (n) => `${n} åpne i dag`, until: (h) => `I drift · til ${h}`, opensAt: (h) => `Åpner ${h}`, closedDay: "Stengt for dagen", hours: "Åpningstid",
+    todayCount: (n) => `${n} åpne i dag`, until: (h) => `I drift · til ${h}`, opensAt: (h) => `Åpner ${h}`, closedDay: "Stengt for dagen", outsideHours: (k) => k === "evening" ? "Åpen på kvelden · kun opplyste løyper" : k === "morning" ? "Åpen tidlig · kun utvalgte løyper" : "Åpen utenfor ordinær tid · kun noen løyper", extraNote: (k, h) => k === "nonstop" ? `Non-stop-skiing til ${h}` : k === "later" ? `Noen heiser går til ${h}, utenfor ordinær åpningstid for løypene · bare noen løyper er åpne, se heisene som går` : `${k === "morning" ? "Morgenåpent" : "Kveldsåpent"} til ${h} · kun ${k === "morning" ? "utvalgte" : "opplyste"} løyper er åpne, se heisene som går`, hours: "Åpningstid",
     pick: "Velg en markør eller et navn i listene.", noPosition: "SkiStar har ingen kartposisjon for dette punktet.",
     none: (k) => `Ingen ${k.toLowerCase()} i visningen.`, stale: "SkiStar-status er ikke tilgjengelig akkurat nå.",
     missing: "Status mangler for ett eller flere valgte områder.",
@@ -39,7 +39,7 @@ const TEXT = {
   sv: {
     title: "SkiStar", allAreas: "Alla områden", showClosed: "Visa stängda", showLifts: "Visa liftar", showSlopes: "Visa backar", showCams: "Visa kameror", showLabel: "Visa", foodShort: "Restauranger", closedNeeds: "Slå på Liftar eller Backar först", noticeShort: "Driftinformation", showNotices: "Visa driftinformation", mapTitle: "Pistkarta", mapLabel: "Kartområde",
     lifts: "Liftar", slopes: "Backar", open: "Öppen", closed: "Stängd", openCount: (n) => `${n} i drift`,
-    todayCount: (n) => `${n} öppna idag`, until: (h) => `I drift · till ${h}`, opensAt: (h) => `Öppnar ${h}`, closedDay: "Stängd för dagen", hours: "Öppettider",
+    todayCount: (n) => `${n} öppna idag`, until: (h) => `I drift · till ${h}`, opensAt: (h) => `Öppnar ${h}`, closedDay: "Stängd för dagen", outsideHours: (k) => k === "evening" ? "Öppen på kvällen · endast belysta backar" : k === "morning" ? "Öppen tidigt · endast utvalda backar" : "Öppen utanför ordinarie tid · endast vissa backar", extraNote: (k, h) => k === "nonstop" ? `Non-stop-åkning till ${h}` : k === "later" ? `Vissa liftar går till ${h}, utanför ordinarie öppettider för backarna · bara vissa backar är öppna, se liftarna som går` : `${k === "morning" ? "Morgonåkning" : "Kvällsåkning"} till ${h} · endast ${k === "morning" ? "utvalda" : "belysta"} backar är öppna, se liftarna som går`, hours: "Öppettider",
     pick: "Välj en markör eller ett namn i listorna.", noPosition: "SkiStar har ingen kartposition för den här punkten.",
     none: (k) => `Inga ${k.toLowerCase()} att visa.`, stale: "SkiStar-status är inte tillgänglig just nu.",
     missing: "Status saknas för ett eller flera valda områden.",
@@ -107,6 +107,7 @@ h2 { font-size:18px; }
 h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right; }
 .weather, .message { color:var(--muted); margin-top:8px; line-height:1.55; }
 .controls { display:flex; flex-direction:column; align-items:stretch; gap:14px; min-width:0; }
+.extra { margin:12px 0 0; padding:7px 12px; border:1px solid #4a90d9; border-left-width:5px; border-radius:10px; background:rgba(74,144,217,.14); line-height:1.4; font-size:.9em; }
 .notice { margin:12px 0 0; padding:8px 12px; border:1px solid #d9a441; border-left-width:5px; border-radius:10px; background:rgba(217,164,65,.14); line-height:1.5; }
 .notice strong { display:block; margin-bottom:2px; font-size:.78em; letter-spacing:.04em; text-transform:uppercase; color:#f0c36b; }
 .notice small { display:block; color:var(--muted); font-size:.82em; margin-top:1px; line-height:1.3; }
@@ -117,6 +118,7 @@ h2 small { font-size:12px; font-weight:600; color:var(--green); text-align:right
 }
 .notice-item:hover, .notice-item:focus-visible { background:rgba(255,255,255,.1); outline:none; }
 .notice-text { min-width:0; }
+.notice-time { margin-left:.35em; color:var(--muted); font-size:.82em; white-space:nowrap; }
 .notice-item b { flex:none; box-sizing:border-box; min-width:3.1em; /* same width for every code so the text lines up */ margin:.12em 0 0; padding:0 4px; font-size:.82em; line-height:1.45; border-radius:5px; background:rgba(217,164,65,.35); text-align:center; }
 .message { margin:0 0 14px; }
 .filters select, .filters label, .zoom button { background:var(--panel); border:1px solid var(--stroke); border-radius:8px; min-height:38px; padding:6px 9px; }
@@ -529,9 +531,11 @@ class SkiStarMapCard extends HTMLElement {
       if ([this._modal, this._foodModal, this._pickModal].some((m) => m && !m.hidden)) return;
       this._closeFull();
     };
+    this._extra = el("div", null, { class: "extra", role: "status" });
+    this._extra.hidden = true;
     this._notice = el("div", null, { class: "notice", role: "status" });
     this._notice.hidden = true;
-    this._body.append(header, this._notice, this._message, columns);
+    this._body.append(header, this._extra, this._notice, this._message, columns);
     const style = el("style");
     style.textContent = STYLE;
     this.shadowRoot.replaceChildren(style, this._body, this._modal, this._foodModal, this._pickModal, this._fs);
@@ -807,12 +811,18 @@ class SkiStarMapCard extends HTMLElement {
     const noticeAreas = this._data?.areas || {};
     const noticeSlugs = (cfg.areas?.length ? cfg.areas : Object.keys(noticeAreas)).filter((k) => noticeAreas[k]);
     const issues = [];
+    const itemLine = (item, when = "") => {
+      // One format for every lift/slope on the banner: [number] Name: reason (the notice's own time goes underneath).
+      const name = item.name && item.name !== item.number ? `${item.name}: ` : "";
+      return line(item, `${name}${this._note(item.status)}`, true, when);
+    };
+    const reported = new Set(); // lifts/slopes already on the banner, so the notice and the item's own status never list one twice
     const line = (item, text, badge = true, when = "") => {
       // A lift/slope that is on the map/lists: pressing its line highlights it like pressing its marker or list row.
       const b = el("button", null, { type: "button", class: "notice-item" });
       if (badge && item?.number) b.append(el("b", item.number));
       const body = el("span", text, { class: "notice-text" });
-      if (when) body.append(el("small", when));
+      if (when) body.append(el("span", `· ${when}`, { class: "notice-time" }));
       b.append(body);
       b.addEventListener("click", () => this._focusIssue(item.id));
       return b;
@@ -825,7 +835,12 @@ class SkiStarMapCard extends HTMLElement {
       // SkiStar publishes the notice text in English only; the label and time are translated. The time belongs to this
       // message only (the lift/slope status lines below carry no time of their own).
       const when = notice.published ? `${t.published}: ${notice.published}` : "";
-      if (hit) issues.push(line(hit, notice.text, false, when));
+      const stamp = (notice.published || "").replace(/^today\s+/i, ""); // "Today 09:05" -> "09:05", shown inline after the reason
+      if (hit) {
+        reported.add(hit.id);
+        // The same lift is usually also "Closed due to ..." in the list: show it in the standard format, with the notice's time.
+        issues.push(/^Closed due to/i.test(hit.status || "") ? itemLine(hit, stamp) : line(hit, notice.text, false, stamp));
+      }
       else {
         const msg = el("span", notice.text);
         if (when) msg.append(el("small", when));
@@ -833,10 +848,13 @@ class SkiStarMapCard extends HTMLElement {
       }
     }
     for (const item of everyItem) {
-      if (!/^Closed due to/i.test(item.status || "")) continue;
-      const name = item.name && item.name !== item.number ? `${item.name}: ` : "";
-      issues.push(line(item, `${name}${this._note(item.status)}`));
+      if (!/^Closed due to/i.test(item.status || "") || reported.has(item.id)) continue;
+      reported.add(item.id);
+      issues.push(itemLine(item));
     }
+    const extra = this._data?.extra_hours;
+    this._extra.hidden = !extra;
+    if (extra) this._extra.textContent = t.extraNote(extra.kind, extra.end);
     this._noticeCount = issues.length;
     this._notice.hidden = !issues.length || this._noticeOn === false;
     this._syncFs();
@@ -964,7 +982,7 @@ class SkiStarMapCard extends HTMLElement {
     this._updateSelection();
   }
 
-  // Phase from the backend: running | open (hours unknown) | opens_later | closed_for_day | closed.
+  // Phase from the backend: running | open (hours unknown) | opens_later | closed_for_day | closed. `window` marks items outside regular hours during a morning/evening window.
   _phase(item) { return item.phase || (item.open ? "running" : "closed"); }
   _on(item) { const p = this._phase(item); return p === "running" || p === "open"; }
 
@@ -979,7 +997,7 @@ class SkiStarMapCard extends HTMLElement {
       case "running": return (end ? t.until(end) : t.open) + (/partial|lower part/i.test(raw) ? note : "");
       case "open": return t.open + (/partial|lower part/i.test(raw) ? note : "");
       case "opens_later": return t.opensAt(item.hours[0]);
-      case "closed_for_day": return t.closedDay;
+      case "closed_for_day": return item.window ? t.outsideHours(item.window) : t.closedDay;
       default: return /due to/i.test(raw) ? this._note(raw) : t.closed;
     }
   }
@@ -993,6 +1011,10 @@ class SkiStarMapCard extends HTMLElement {
     const head = el("h2", label);
     head.append(el("small", t.openCount(running) + (today !== running ? ` · ${t.todayCount(today)}` : "")));
     const list = el("ul");
+    // Running first, then open (hours unknown) and open outside regular hours, opens later, closed for the day, closed; SkiStar's order within each group.
+    const rank = { running: 0, open: 1, opens_later: 2, closed_for_day: 3 };
+    items = items.map((item, index) => ({ item, index, rank: item.window && this._phase(item) === "closed_for_day" ? 1 : rank[this._phase(item)] ?? 4 }))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index).map((x) => x.item);
     for (const item of items) {
       const on = this._on(item);
       const row = el("button", null, { type: "button", class: on ? "row" : "row off", "aria-pressed": "false" });

@@ -34,17 +34,36 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self.area_slugs: list[str] = entry.options.get(CONF_AREAS) or entry.data[CONF_AREAS]
         self.client = SkiStarClient(async_get_clientsession(hass), self.resort)
         self._food: list[dict[str, Any]] | None = None  # fetched once; rarely changes
+        self._schedule: list[dict[str, Any]] | None = None
+        self._schedule_day = None  # date the season schedule was last fetched
+        self._phases: tuple[Any, dict[str, Any]] | None = None  # (cache key, {slug: phases})
 
     def now(self) -> datetime:
         """Current time at the resort."""
         return datetime.now(self.tz)
 
-    def area_hours(self, slug: str) -> list[str] | None:
+    def _annotated(self, slug: str) -> tuple[list[str] | None, dict[str, dict[str, Any]]] | None:
+        """(area hours, {item id: phase info}) for one area, cached per minute and data refresh."""
         area = (self.data or {}).get("areas", {}).get(slug)
-        return hours.hours_for_day(area.get("hours_table", []), self.now().date()) if area else None
+        if not area:
+            return None
+        now = self.now()
+        key = (now.strftime("%Y-%m-%d %H:%M"), (self.data or {}).get("updated"))
+        if self._phases is None or self._phases[0] != key:
+            self._phases = (key, {})
+        cache = self._phases[1]
+        if slug not in cache:
+            cache[slug] = hours.annotate(area, now, (self.data or {}).get("schedule"))
+        return cache[slug]
+
+    def area_hours(self, slug: str) -> list[str] | None:
+        annotated = self._annotated(slug)
+        return annotated[0] if annotated else None
 
     def phase(self, slug: str, item: dict) -> str:
-        return hours.item_phase(item, self.area_hours(slug), self.now())
+        annotated = self._annotated(slug)
+        entry = annotated[1].get(item["id"]) if annotated else None
+        return entry["phase"] if entry else hours.item_phase(item, self.area_hours(slug), self.now())
 
     def area_name(self, slug: str) -> str:
         return RESORTS[self.resort]["areas"].get(slug, slug)
@@ -87,7 +106,17 @@ class SkiStarCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 self._food = await self.client.async_get_food()
             except SkiStarError as err:
                 _LOGGER.debug("Could not fetch food and entertainment listing: %s", err)
+        today = self.now().date()
+        if self._schedule_day != today:  # the season schedule changes rarely: once a day is enough
+            try:
+                self._schedule = await self.client.async_get_schedule()
+                self._schedule_day = today
+                if self._schedule is not None and not self._schedule:
+                    _LOGGER.warning("Season opening-hours page for %s could not be read; its layout may have changed", self.resort)
+            except SkiStarError as err:
+                _LOGGER.debug("Could not fetch the season opening hours: %s", err)
         return {
             "areas": areas, "webcams": webcams, "notice": notice, "food": self._food,
+            "schedule": self._schedule,
             "updated": datetime.now(timezone.utc).isoformat(),
         }

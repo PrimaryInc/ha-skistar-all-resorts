@@ -8,6 +8,7 @@ from typing import Any
 import aiohttp
 
 from .const import ORIGIN, REQUEST_TIMEOUT, RESORTS, USER_AGENT
+from .schedule import parse_schedule
 from .scraper import build_area, parse_food, parse_items, parse_notice, parse_webcams, safe_path
 
 
@@ -65,3 +66,8 @@ class SkiStarClient:
     async def async_get_food(self) -> list[dict[str, Any]]:
         """Fetch the resort's public "Food and entertainment" listing (restaurants, bars, cafés)."""
         return parse_food(await self._get(self._resort["food"]))
+
+    async def async_get_schedule(self) -> list[dict[str, Any]] | None:
+        """Fetch the season opening-hours windows (None when this resort's page isn't supported)."""
+        path = self._resort.get("schedule")
+        return parse_schedule(await self._get(path)) if path else None

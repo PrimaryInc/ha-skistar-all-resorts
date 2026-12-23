@@ -16,6 +16,7 @@ USER_AGENT = "HomeAssistant-SkiStarAllResorts/0.1"
 def _resort(
     key: str, name: str, tz: str, season: str, slopes: str, areas: dict[str, str],
     single: str | None = None, food: str = "food-and-entertainment",
+    schedule: str | None = None,
 ) -> dict:
     """Build a resort entry. Page paths follow SkiStar's site structure.
 
@@ -23,6 +24,8 @@ def _resort(
     `single` is the slug of a resort that has one area served by the folder itself (Hemsedal).
     `food` is the "Food and entertainment" page's folder name, which SkiStar names
     differently per resort ("mat-och-noje" for Åre, "dine-and-nightlife" for Hemsedal).
+    `schedule` is the folder name of the season opening-hours page ("opening-hours-lifts" or, for
+    Hemsedal, "opening-hours"); None for resorts whose page layout isn't parsed yet.
     """
     base = f"/en/ski-destinations/{key}/{season}/{slopes}"
     return {
@@ -33,6 +36,7 @@ def _resort(
         "single": single,
         "webcams": f"{base}/webcams-{key}/",
         "food": f"/en/ski-destinations/{key}/{season}/{food}/",
+        "schedule": f"{base}/{schedule}/SimpleView/" if schedule else None,
     }
 
 
@@ -43,10 +47,10 @@ RESORTS: dict[str, dict] = {
         "skihytta": "Skihytta",
         "hoyfjellssentretfagerasen": "Høyfjellssenteret / Fageråsen",
         "hogegga": "Høgegga",
-    }),
+    }, schedule="opening-hours-lifts"),
     "hemsedal": _resort("hemsedal", "Hemsedal", "Europe/Oslo", "winter-in-hemsedal", "weather-and-slopes", {
         "hemsedal": "Hemsedal",
-    }, single="hemsedal", food="dine-and-nightlife"),
+    }, single="hemsedal", food="dine-and-nightlife", schedule="opening-hours"),
     "are": _resort("are", "Åre", "Europe/Stockholm", "winter-in-are", "weather-and-slopes", {
         "are-by": "Åre By",
         "are-hogzon": "Åre Högzon",

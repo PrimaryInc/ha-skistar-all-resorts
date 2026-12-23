@@ -19,6 +19,7 @@ DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 TIMES = re.compile(r"(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})")
 
 PHASES_RUNNING = ("running", "open")
+EXTRA_KINDS = ("morning", "evening", "nonstop")
 
 
 def parse_times(text: str | None) -> list[str] | None:
@@ -94,13 +95,109 @@ def item_phase(item: dict[str, Any], area_hours: list[str] | None, now: datetime
     return "running"
 
 
-def annotate(area: dict[str, Any], now: datetime) -> tuple[list[str] | None, dict[str, dict[str, Any]]]:
-    """Return (area hours today, {item id: {phase, hours}})."""
-    area_hours = hours_for_day(area.get("hours_table", []), now.date())
-    result = {}
-    for item in area.get("items", []):
-        result[item["id"]] = {
-            "phase": item_phase(item, area_hours, now),
-            "hours": item.get("hours") or area_hours,
-        }
+def _in_span(start: list[int], end: list[int], today: date) -> bool:
+    first, last, now = tuple(start), tuple(end), (today.month, today.day)
+    return first <= now <= last if first <= last else (now >= first or now <= last)
+
+
+def window_applies(window: dict[str, Any], today: date) -> bool:
+    """Does a schedule window (see schedule.py) apply on `today`?"""
+    if not _in_span(window["from"], window["to"], today):
+        return False
+    if window.get("days") is not None and today.weekday() not in window["days"]:
+        return False
+    return not any(_in_span(x[:2], x[2:], today) for x in window.get("except", []))
+
+
+def regular_hours(schedule: list[dict[str, Any]] | None, today: date) -> list[str] | None:
+    """Regular opening hours from the season schedule (a single-date row such as Christmas Eve wins)."""
+    best, best_rank = None, 0
+    for window in schedule or []:
+        if window["kind"] != "regular" or not window_applies(window, today):
+            continue
+        rank = 2 if window["from"] == window["to"] else 1
+        if rank > best_rank:
+            best, best_rank = window, rank
+    return [best["start"], best["end"]] if best else None
+
+
+def extra_window(schedule: list[dict[str, Any]] | None, now: datetime) -> dict[str, Any] | None:
+    """The morning/evening/non-stop window that covers `now`, if any (non-stop wins)."""
+    current, found = now.strftime("%H:%M"), None
+    for window in schedule or []:
+        if window["kind"] not in EXTRA_KINDS or not window_applies(window, now.date()):
+            continue
+        if window["start"] <= current < window["end"] and (found is None or window["kind"] == "nonstop"):
+            found = window
+    return found
+
+
+def annotate(
+    area: dict[str, Any], now: datetime, schedule: list[dict[str, Any]] | None = None
+) -> tuple[list[str] | None, dict[str, dict[str, Any]]]:
+    """Return (area hours today, {item id: {phase, hours}}).
+
+    Slopes carry no hours of their own, so they are judged from what is known:
+    * no hours known for the area (hours_table empty): follow the area's lifts. When every open
+      lift is outside its hours the slope is "closed_for_day" (or "opens_later"); with a lift
+      running, or no open lift to judge by, it stays "open".
+    * with a season `schedule`: a non-stop window covering now makes slopes "running" until it
+      ends while a lift with its own hours runs; a morning/evening window only sets `window`
+      on them, because SkiStar says which lifts run but not which slopes are groomed or lit.
+    * otherwise, when a lift with its own hours runs after the slopes' regular hours, the closed
+      slopes get `window` = "later" (the card then shows a note instead of claiming they're open).
+    """
+    area_hours = hours_for_day(area.get("hours_table", []), now.date()) or regular_hours(schedule, now.date())
+    items = area.get("items", [])
+    result = {
+        item["id"]: {"phase": item_phase(item, area_hours, now), "hours": item.get("hours") or area_hours}
+        for item in items
+    }
+    lifts = [i for i in items if i.get("kind") == "lift" and i.get("open")]
+    running_own = any(i.get("hours") and result[i["id"]]["phase"] == "running" for i in lifts)
+    if area_hours is None and lifts:
+        phases = {result[i["id"]]["phase"] for i in lifts}
+        if not phases & {"running", "open"}:
+            waiting = phases == {"opens_later"}
+            span = [i["hours"] for i in lifts if i.get("hours")]
+            for item in items:
+                entry = result[item["id"]]
+                if item.get("kind") == "slope" and entry["phase"] == "open":
+                    entry["phase"] = "opens_later" if waiting and span else "closed_for_day"
+                    entry["hours"] = [min(h[0] for h in span), max(h[1] for h in span)] if span else None
+    window = extra_window(schedule, now)
+    if running_own:
+        for item in items:
+            entry = result[item["id"]]
+            if item.get("kind") != "slope" or item.get("hours") or entry["phase"] not in ("closed_for_day", "opens_later"):
+                continue
+            entry["window"] = window["kind"] if window else "later"
+            if window and window["kind"] == "nonstop":
+                entry["hours"] = [window["start"], window["end"]]
+                entry["phase"] = "running"
     return area_hours, result
+
+
+def active_note(
+    phases: list[dict[str, dict[str, Any]]], items: list[dict[str, Any]],
+    schedule: list[dict[str, Any]] | None, now: datetime,
+) -> dict[str, str] | None:
+    """What to tell the user while lifts run outside the slopes' regular hours.
+
+    A morning/evening/non-stop window that covers now (and has a lift running on its own hours)
+    gives that window; otherwise, if slopes were tagged "later", the running lifts' hours.
+    `items` are all items of the resort and `phases` the matching annotate() results (one per area).
+    """
+    merged = {k: v for area in phases for k, v in area.items()}
+    running = [
+        i for i in items
+        if i.get("kind") == "lift" and i.get("hours") and merged.get(i["id"], {}).get("phase") == "running"
+    ]
+    if not running:
+        return None
+    window = extra_window(schedule, now)
+    if window:
+        return {"kind": window["kind"], "start": window["start"], "end": window["end"]}
+    if any(v.get("window") == "later" for v in merged.values()):
+        return {"kind": "later", "start": min(i["hours"][0] for i in running), "end": max(i["hours"][1] for i in running)}
+    return None
